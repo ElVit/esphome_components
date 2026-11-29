@@ -5,8 +5,7 @@ Prototyp für einen passiven LON-Sniffer auf Basis eines **LOLIN S2 Mini
 vorbereitet und softwaremäßig gesperrt.
 
 > **Keine Handbücher in diesem Ordner.** Die ausgewerteten Windhager- und
-> LON-Dokumente liegen nur lokal unter
-> `analysis/windhager_biowin2/docs/` (gitignored) und werden nicht
+> LON-Dokumente sind nicht Teil dieses Repos und werden nicht
 > mitversioniert.
 
 ## Status
@@ -73,9 +72,12 @@ TX-Software verifiziert ist.
 | Datei | Inhalt |
 | --- | --- |
 | `wiring_lolin_s2.svg/.png` | Schaltplan RX/TX |
+| `wiring_lolin_s2.md` | Ausführliche Verdrahtung, Varianten, Inbetriebnahme |
 | `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp für S2 |
 | `nv_referenz.md` | NV-Indizes, SNVT-Typen, Index-Konflikte |
+| `lon_bus_fakten.md` | Busphysik, Anschlüsse, Terminierung, Quellen |
 | `lon_prototype_notes.md` | Busphysik, RMT, Parser, TX-Notizen |
+| `TODO.md` | Projekt-TODO |
 
 ## Sicherheit
 

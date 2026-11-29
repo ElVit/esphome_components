@@ -15,7 +15,7 @@ aber noch nicht implementiert.
 > **Busphysik (Stand 29.11.2026):** Die ausgewerteten Windhager-Handbücher
 > (Bus-Topologie, 1200 m, 0,6 mm² verdrillt, 120 Ω an beiden Enden,
 > ca. 38–39 kbit/s) sprechen für **LON TP/RS485-39**, nicht für TP/FT-10.
-> Details und Quellen: [`analysis/windhager_biowin2/lon_bus_fakten.md`](../../analysis/windhager_biowin2/lon_bus_fakten.md).
+> Details und Quellen: [`prototypes/windhager_biowin2/lon_bus_fakten.md`](../../prototypes/windhager_biowin2/lon_bus_fakten.md).
 
 ## Warum kein `uart:`
 
@@ -34,8 +34,8 @@ Empfohlen für den ersten Aufbau:
 
 - **LOLIN S2 Mini (ESP32-S2)** mit ESP-IDF, RX auf **GPIO16**.
   Schaltplan RX/TX mit Jumper-Sperre:
-  [`analysis/windhager_biowin2/schaltplan_lolin_s2.svg`](../../analysis/windhager_biowin2/schaltplan_lolin_s2.svg)
-  und [`schaltplan_lolin_s2.md`](../../analysis/windhager_biowin2/schaltplan_lolin_s2.md).
+  [`prototypes/windhager_biowin2/wiring_lolin_s2.svg`](../../prototypes/windhager_biowin2/wiring_lolin_s2.svg)
+  und [`wiring_lolin_s2.md`](../../prototypes/windhager_biowin2/wiring_lolin_s2.md).
 - **MAX3485 (3,3 V)** als Empfangs-/Sendestufe.
   Für TX: `DI` an GPIO17, `DE` über Jumper J1 an GPIO18, `RE` an GND.
   **J1 ist standardmäßig offen**; ein 10-kΩ-Pull-down hält den Treiber aus.
@@ -57,7 +57,7 @@ Prototyp: [`prototypes/windhager_biowin2/`](../../prototypes/windhager_biowin2/)
 **Sicherheit:** Im Schaltfeld liegen 230 V. Kessel vor Eingriffen stromlos
 schalten. Anschluss, Pinbelegung und Busphysik zuerst anhand der konkreten
 Platinenrevision verifizieren. Keine unbekannten Busleitungen direkt an GPIOs.
-Siehe auch `analysis/windhager_biowin2/windhager_biowin2_lon_recherche.md`.
+Siehe auch [`prototypes/windhager_biowin2/lon_prototype_notes.md`](../../prototypes/windhager_biowin2/lon_prototype_notes.md).
 
 ## Architektur
 
@@ -178,7 +178,7 @@ Die TX-Hardware ist vorbereitet, aber es wird noch nichts gesendet:
 ## Bekannte NV-Indizes (unbestätigt für BIOWIN 2)
 
 Vollständige, quellenspezifische Tabelle mit Vertrauensstufe:
-[`analysis/windhager_biowin2/nv_referenz.md`](../../analysis/windhager_biowin2/nv_referenz.md).
+[`prototypes/windhager_biowin2/nv_referenz.md`](../../prototypes/windhager_biowin2/nv_referenz.md).
 
 Die Werte stammen aus MESWiFi (PMX 150) und einem Forum-Bericht zu einer
 BioWIN Exklusiv BWE 210 (MES/LON). **Vor der Verwendung mit dem Display
@@ -236,12 +236,11 @@ andere Bedeutung haben (z. B. `0x1B`).
 
 ## Dokumente
 
-Die ausgewerteten Handbücher liegen unter
-[`analysis/windhager_biowin2/docs/`](../../analysis/windhager_biowin2/docs/).
+Die ausgewerteten Handbücher sind **nicht Teil dieses Repos**.
 Die daraus abgeleiteten Bus-Fakten stehen in
-[`lon_bus_fakten.md`](../../analysis/windhager_biowin2/lon_bus_fakten.md).
+[`prototypes/windhager_biowin2/lon_bus_fakten.md`](../../prototypes/windhager_biowin2/lon_bus_fakten.md).
 Die Projekt-TODO steht in
-[`TODO.md`](../../analysis/windhager_biowin2/TODO.md).
+[`prototypes/windhager_biowin2/TODO.md`](../../prototypes/windhager_biowin2/TODO.md).
 
 | Dokument | Relevanz |
 | --- | --- |
