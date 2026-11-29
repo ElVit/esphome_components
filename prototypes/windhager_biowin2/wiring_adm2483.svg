@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #2c3e50; stroke-width: 2; }
+      .boxTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #2c3e50; }
+      .boxSub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #666; }
+      .pin { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #2c3e50; }
+      .label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #555; }
+      .arrow { fill: none; stroke-width: 2.3; stroke-linecap: round; }
+      .gnd { stroke: #222222; }
+      .pwr { stroke: #c0392b; }
+      .pwr5 { stroke: #d35400; }
+      .data { stroke: #1f4e9c; }
+      .sig { stroke: #b9770e; }
+      .tx { stroke: #1e8449; }
+      .dir { stroke: #7d3c98; }
+      .dash { stroke: #999999; stroke-dasharray: 6 5; }
+      .note { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; fill: #333333; }
+      .noteTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #1a5276; }
+      .warn { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; fill: #a04000; }
+      .panel { fill: #eef6ff; stroke: #2e86c1; stroke-width: 2; }
+      .panelWarn { fill: #fff6e8; stroke: #e67e22; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1000" fill="#ffffff"/>
+
+  <text x="40" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="bold" fill="#1b2631">Windhager LON – ADM2483 + B0505S (ADuM1201 optional)</text>
+  <text x="40" y="66" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#555">ADM2483 isoliert bereits die Signale. ADuM1201 zusätzlich = doppelte Isolation, nicht empfohlen.</text>
+
+  <!-- Plan A -->
+  <rect x="40" y="100" width="860" height="390" rx="10" fill="#f7fbf7" stroke="#1e8449" stroke-width="2"/>
+  <text x="55" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="bold" fill="#145a32">Plan A – empfohlen: ADM2483 + B0505S</text>
+
+  <rect x="60" y="160" width="160" height="190" rx="8" class="box"/>
+  <text x="75" y="185" class="boxTitle">ESP32-S2</text>
+  <text x="75" y="203" class="boxSub">USB · 3,3 V</text>
+  <text x="75" y="235" class="pin">GPIO16 (RX)</text>
+  <text x="75" y="265" class="pin">GPIO17 (TX)</text>
+  <text x="75" y="295" class="pin">GPIO18 (DIR)</text>
+  <text x="75" y="325" class="pin">3V3 / GND1</text>
+
+  <rect x="320" y="160" width="240" height="190" rx="8" class="box"/>
+  <text x="335" y="185" class="boxTitle">ADM2483</text>
+  <text x="335" y="203" class="boxSub">isolierter RS-485, 2,5 kV</text>
+  <line x1="440" y1="215" x2="440" y2="345" class="dash"/>
+  <text x="330" y="230" class="pin">RxD (3) ◄</text>
+  <text x="330" y="260" class="pin">TxD (6) ►</text>
+  <text x="330" y="290" class="pin">DE (5) ◄</text>
+  <text x="330" y="320" class="pin">RE (4) → GND1</text>
+  <text x="450" y="230" class="pin">A (12) ►</text>
+  <text x="450" y="260" class="pin">B (13) ►</text>
+  <text x="450" y="290" class="pin">GND2 (9,15)</text>
+  <text x="450" y="320" class="pin">VDD2 (16)</text>
+
+  <rect x="660" y="180" width="200" height="150" rx="8" class="box"/>
+  <text x="675" y="205" class="boxTitle">X17 / LON</text>
+  <text x="675" y="235" class="pin">Lon+  (A)</text>
+  <text x="675" y="265" class="pin">Lon−  (B)</text>
+  <text x="675" y="295" class="pin">GND2</text>
+
+  <line x1="220" y1="250" x2="320" y2="250" class="arrow data"/>
+  <text x="225" y="243" class="label">RO / DI / DE / RE</text>
+
+  <line x1="560" y1="250" x2="660" y2="250" class="arrow data"/>
+  <text x="565" y="243" class="label">A / B / GND</text>
+
+  <rect x="320" y="410" width="240" height="60" rx="8" class="box"/>
+  <text x="335" y="432" class="boxTitle">B0505S-1W</text>
+  <text x="335" y="452" class="boxSub">5 V → 5 V isoliert · 1 kV</text>
+  <line x1="440" y1="350" x2="440" y2="410" class="arrow pwr5"/>
+  <text x="450" y="380" class="label">5V_ISO / GND2 → VDD2</text>
+  <text x="330" y="485" class="label">5 V / GND1 (USB)</text>
+
+  <text x="60" y="385" class="note">J1: GPIO18 → DE, 10k Pull-down. J1 offen = TX aus.</text>
+  <text x="60" y="405" class="note">RE auf GND1 = Empfänger immer an.</text>
+  <text x="60" y="425" class="note">PV über 10k auf 3,3 V.</text>
+  <text x="60" y="445" class="note">330 Ω Vorlast an 5V_ISO/GND2.</text>
+
+  <!-- Plan B -->
+  <rect x="40" y="520" width="860" height="380" rx="10" class="panelWarn"/>
+  <text x="55" y="548" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="bold" fill="#a04000">Plan B – nur falls ADuM1201 zwingend: doppelte Isolation (nicht empfohlen)</text>
+
+  <rect x="60" y="570" width="140" height="160" rx="8" class="box"/>
+  <text x="75" y="595" class="boxTitle">ESP32-S2</text>
+  <text x="75" y="613" class="boxSub">3,3 V / GND1</text>
+  <text x="75" y="645" class="pin">GPIO16</text>
+  <text x="75" y="675" class="pin">GPIO17</text>
+  <text x="75" y="705" class="pin">GPIO18</text>
+
+  <rect x="250" y="570" width="160" height="160" rx="8" class="box"/>
+  <text x="265" y="595" class="boxTitle">ADuM1201</text>
+  <text x="265" y="613" class="boxSub">2 Kanäle</text>
+  <line x1="330" y1="625" x2="330" y2="715" class="dash"/>
+  <text x="265" y="645" class="pin">VOA / VIB</text>
+  <text x="340" y="645" class="pin">VIA / VOB</text>
+  <text x="265" y="685" class="pin">3,3 V / GND1</text>
+  <text x="340" y="685" class="pin">3,3V_ISO2</text>
+
+  <rect x="460" y="570" width="200" height="160" rx="8" class="box"/>
+  <text x="475" y="595" class="boxTitle">ADM2483</text>
+  <text x="475" y="613" class="boxSub">2,5 kV</text>
+  <line x1="560" y1="625" x2="560" y2="715" class="dash"/>
+  <text x="475" y="645" class="pin">RxD / TxD / DE</text>
+  <text x="570" y="645" class="pin">A / B</text>
+  <text x="475" y="685" class="pin">3,3V_ISO2</text>
+  <text x="570" y="685" class="pin">5V_ISO</text>
+
+  <rect x="710" y="590" width="160" height="120" rx="8" class="box"/>
+  <text x="725" y="615" class="boxTitle">X17 / LON</text>
+  <text x="725" y="645" class="pin">Lon+ / Lon−</text>
+  <text x="725" y="675" class="pin">GND2</text>
+
+  <line x1="200" y1="660" x2="250" y2="660" class="arrow data"/>
+  <line x1="410" y1="660" x2="460" y2="660" class="arrow data"/>
+  <line x1="660" y1="660" x2="710" y2="660" class="arrow data"/>
+
+  <rect x="250" y="790" width="160" height="60" rx="8" class="box"/>
+  <text x="265" y="812" class="boxTitle">B0503S-1W</text>
+  <text x="265" y="832" class="boxSub">5 V → 3,3 V isoliert</text>
+  <line x1="330" y1="790" x2="330" y2="730" class="arrow pwr"/>
+  <text x="340" y="760" class="label">3,3V_ISO2 / GND_ISO2</text>
+
+  <rect x="460" y="790" width="200" height="60" rx="8" class="box"/>
+  <text x="475" y="812" class="boxTitle">B0505S-1W</text>
+  <text x="475" y="832" class="boxSub">5 V → 5 V isoliert</text>
+  <line x1="560" y1="790" x2="560" y2="730" class="arrow pwr5"/>
+  <text x="570" y="760" class="label">5V_ISO / GND2</text>
+
+  <text x="60" y="875" class="warn">Drei Massen: GND1 / GND_ISO2 / GND2. Zwei DC-DCs. ADuM1201-Boot-Problem bleibt.</text>
+
+  <!-- Notizen -->
+  <rect x="930" y="100" width="630" height="800" rx="10" class="panel"/>
+  <text x="950" y="130" class="noteTitle">Wichtig</text>
+  <text x="950" y="160" class="note">• ADM2483 = isolierter RS-485-Transceiver (2,5 kV).</text>
+  <text x="950" y="185" class="note">• ADuM1201 = nur Digitalisolator, kein RS-485.</text>
+  <text x="950" y="210" class="note">• Plan A: ADM2483 + B0505S. ADuM1201 nicht nötig.</text>
+  <text x="950" y="235" class="note">• Plan B: doppelte Isolation, zwei DC-DCs, drei Massen.</text>
+  <text x="950" y="260" class="note">• Plan C: ADuM1201 + MAX485 + B0505S (siehe wiring_adum1201.md).</text>
+  <text x="950" y="295" class="note">• ADM2483: VDD1 3,3 V, VDD2 5 V isoliert, RE auf GND1,</text>
+  <text x="965" y="315" class="note">DE über J1, PV über 10k auf 3,3 V.</text>
+  <text x="950" y="345" class="note">• B0505S: 1 kV; ADM2483: 2,5 kV → Gesamt 1 kV.</text>
+  <text x="950" y="370" class="note">• 330 Ω Vorlast am B0505S-Ausgang.</text>
+  <text x="950" y="395" class="note">• Kein 120 Ω ergänzen; X17 +12 V nicht anschließen.</text>
+  <text x="950" y="420" class="note">• GND1/GND2 trennen, Trennschlitz, ≥ 8 mm.</text>
+
+  <text x="950" y="465" class="noteTitle">ADM2483-Pins</text>
+  <text x="950" y="490" class="note">1 VDD1 · 2/8 GND1 · 3 RxD · 4 RE</text>
+  <text x="950" y="510" class="note">5 DE · 6 TxD · 7 PV · 9/15 GND2</text>
+  <text x="950" y="530" class="note">12 A · 13 B · 16 VDD2 · 10/11/14 NC</text>
+
+  <text x="950" y="575" class="noteTitle">Plan A – Anschluss</text>
+  <text x="950" y="600" class="note">RxD → GPIO16, TxD ← GPIO17</text>
+  <text x="950" y="620" class="note">DE ← J1 ← GPIO18, RE → GND1</text>
+  <text x="950" y="640" class="note">A → Lon+, B → Lon−, GND2 → LON-GND</text>
+  <text x="950" y="660" class="note">VDD2 ← 5V_ISO, GND2 → B0505S −Vout</text>
+
+  <text x="950" y="705" class="noteTitle">Plan B – nur mit Modifikation</text>
+  <text x="950" y="730" class="note">ADM2483-Logikseite braucht eigene 3,3 V</text>
+  <text x="950" y="750" class="note">(B0503S). Sonst ist die ADuM1201-Isolierung</text>
+  <text x="950" y="770" class="note">überbrückt. ADuM1201 #2 VOB geht bei</text>
+  <text x="950" y="790" class="note">VDD1-Ausfall HIGH → DE HIGH → Bus wird</text>
+  <text x="950" y="810" class="note">getrieben. Das Boot-Problem bleibt.</text>
+
+  <text x="950" y="855" class="warn">Empfehlung: Plan A (ADM2483 + B0505S) oder Plan C</text>
+  <text x="950" y="875" class="warn">(ADuM1201 + MAX485 + B0505S). Nicht beide mischen.</text>
+</svg>

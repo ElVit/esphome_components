@@ -71,8 +71,11 @@ TX-Software verifiziert ist.
 
 | Datei | Inhalt |
 | --- | --- |
-| `wiring_lolin_s2.svg/.png` | Schaltplan RX/TX |
+| `wiring_lolin_s2.svg/.png` | Schaltplan RX/TX mit MAX3485 |
 | `wiring_lolin_s2.md` | Ausführliche Verdrahtung, Varianten, Inbetriebnahme |
+| `wiring_adm2483.svg/.png` | Blockbild ADM2483 + B0505S (ADuM1201 optional) |
+| `wiring_adm2483.md` | Verdrahtungsplan ADM2483 + B0505S, Plan B/C |
+| `wiring_adum1201.md` | Verdrahtungsplan 2× ADuM1201 + MAX485 + B0505S + 2N7000 |
 | `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp für S2 |
 | `nv_referenz.md` | NV-Indizes, SNVT-Typen, Index-Konflikte |
 | `lon_bus_fakten.md` | Busphysik, Anschlüsse, Terminierung, Quellen |
