@@ -1,0 +1,107 @@
+# Beispielkonfiguration für den passiven Windhager-BIOWIN-2-Sniffer
+# mit LOLIN S2 Mini (ESP32-S2).
+#
+# ACHTUNG: Die Komponente ist derzeit nur ein Gerüst. Der RMT-Empfänger und
+# der LonTalk-Parser sind noch nicht implementiert. Es werden keine Werte
+# empfangen. Es wird nichts auf den Bus gesendet.
+#
+# Schaltplan: analysis/windhager_biowin2/schaltplan_lolin_s2.svg
+# RX: MAX3485 RO -> GPIO16. X17 +12V nicht anschließen.
+#
+# Schreiben (später, noch nicht implementiert):
+#   DI = GPIO17, DE = GPIO18 über Jumper J1 (Standard offen), RE = GND.
+#   J1 offen lassen, solange nur gelesen wird.
+
+esphome:
+  name: windhager-biowin2-s2
+  friendly_name: Windhager BIOWIN 2 (S2)
+
+esp32:
+  board: lolin_s2_mini
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ windhager_biowin2 ]
+
+windhager_biowin2:
+  id: biowin
+  # MAX3485 RO -> GPIO16. Kein Strapping-, USB- oder Flash-Pin.
+  rx_pin:
+    number: GPIO16
+    mode:
+      input: true
+      pullup: false
+  # TX-Hardware ist vorbereitet, Senden ist noch nicht implementiert.
+  # J1 (TX EN) bleibt offen; allow_tx bleibt deshalb auf false.
+  tx_pin:
+    number: GPIO17
+    mode:
+      output: true
+  dir_pin:
+    number: GPIO18
+    mode:
+      output: true
+  allow_tx: false
+  log_raw_frames: true
+
+sensor:
+  # NV-Indizes aus MESWiFi/Forum, für die eigene Anlage noch nicht bestätigt.
+  - platform: windhager_biowin2
+    windhager_biowin2_id: biowin
+    name: "Kesseltemperatur"
+    nv_index: 0x23
+    source_node: 60
+    value_type: temp
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+
+  - platform: windhager_biowin2
+    windhager_biowin2_id: biowin
+    name: "Abgastemperatur"
+    nv_index: 0x2B
+    source_node: 60
+    value_type: temp
+    accuracy_decimals: 1
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+
+  - platform: windhager_biowin2
+    windhager_biowin2_id: biowin
+    name: "Betriebsstunden"
+    nv_index: 0x1B
+    source_node: 60
+    value_type: time_hour
+    accuracy_decimals: 0
+    state_class: total_increasing
+    unit_of_measurement: "h"
+
+  # Alternative für Selector-Broadcasts. Nur eine der beiden Varianten
+  # pro Sensor verwenden.
+  # - platform: windhager_biowin2
+  #   windhager_biowin2_id: biowin
+  #   name: "Kesseltemperatur (Selector)"
+  #   nv_selector: 0x110
+  #   value_type: temp_p
+  #   accuracy_decimals: 1
+  #   device_class: temperature
+  #   state_class: measurement
+  #   unit_of_measurement: "°C"

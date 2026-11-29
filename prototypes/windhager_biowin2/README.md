@@ -1,0 +1,93 @@
+# Windhager BIOWIN 2 – LON-Prototyp
+
+Prototyp für einen passiven LON-Sniffer auf Basis eines **LOLIN S2 Mini
+(ESP32-S2)** mit **MAX3485**. RX ist implementiert; TX ist hardwareseitig
+vorbereitet und softwaremäßig gesperrt.
+
+> **Keine Handbücher in diesem Ordner.** Die ausgewerteten Windhager- und
+> LON-Dokumente liegen nur lokal unter
+> `analysis/windhager_biowin2/docs/` (gitignored) und werden nicht
+> mitversioniert.
+
+## Status
+
+| Teil | Status |
+| --- | --- |
+| Hardware RX/TX | entworfen, ungetestet |
+| RMT-Empfänger (`driver/rmt_rx.h`) | implementiert, Hardware-Tuning offen |
+| Differential-Manchester-Dekodierung | implementiert, ungetestet |
+| LonTalk-Parser (NPDU/APDU) | implementiert, ungetestet |
+| SNVT-Dekodierung | implementiert, Werte abzugleichen |
+| TX (Manchester, CSMA, DE-Timing) | vorbereitet, **nicht implementiert** |
+
+Komponente: [`components/windhager_biowin2/`](../../components/windhager_biowin2/)
+
+## Hardware
+
+| Menge | Bauteil |
+| --- | --- |
+| 1 | LOLIN S2 Mini (ESP32-S2) |
+| 1 | MAX3485 (3,3 V) |
+| 1 | 100 nF |
+| 1 | 10 kΩ Pull-down auf DE |
+| 1 | Jumper J1 (TX EN), Standard offen |
+| 1 | 4-poliger Stecker für X17 |
+| – | verdrilltes Adernpaar Lon+/Lon− + GND |
+| optional | SM712 TVS, ADM2587E (isoliert) |
+
+Schaltplan:
+
+- [`wiring_lolin_s2.svg`](wiring_lolin_s2.svg)
+- [`wiring_lolin_s2.png`](wiring_lolin_s2.png)
+
+## Verdrahtung
+
+### Kessel X17 → MAX3485
+
+| X17 | Signal | MAX3485 |
+| --- | --- | --- |
+| 1 | +12 V | **nicht anschließen** |
+| 2 | GND | GND (Pin 5) |
+| 3 | Lon+ (Lon A) | A (Pin 6) |
+| 4 | Lon− (Lon B) | B (Pin 7) |
+
+Alternativ am UML C1: Klemme 11 = GND, 12 = LON+, 13 = LON−.
+Der Abschlusswiderstand zwischen 12/13 bleibt gesteckt.
+
+### MAX3485 → LOLIN S2 Mini
+
+| MAX3485 | Signal | S2 Mini |
+| --- | --- | --- |
+| VCC (8) | 3,3 V | 3V3 |
+| GND (5) | GND | GND |
+| RO (1) | RX | GPIO16 |
+| DI (4) | TX | GPIO17 |
+| DE (3) | Treiber enable | J1 → GPIO18 |
+| RE (2) | Empfänger enable | GND |
+
+**J1 offen** = DE über 10 kΩ auf GND, Treiber aus. Erst schließen, wenn
+TX-Software verifiziert ist.
+
+## Dateien
+
+| Datei | Inhalt |
+| --- | --- |
+| `wiring_lolin_s2.svg/.png` | Schaltplan RX/TX |
+| `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp für S2 |
+| `nv_referenz.md` | NV-Indizes, SNVT-Typen, Index-Konflikte |
+| `lon_prototype_notes.md` | Busphysik, RMT, Parser, TX-Notizen |
+
+## Sicherheit
+
+- Im Schaltfeld liegen 230 V AC. Nur spannungslos arbeiten.
+- X17 +12 V nicht an den ESP32 führen.
+- Keine zusätzliche 120-Ω-Terminierung in der Busmitte.
+- Nur empfangen, solange TX nicht verifiziert ist.
+- Schreiben kann die Heizungsregelung stören.
+
+## Nächste Schritte
+
+1. S2 flashen, **J1 offen**, Rohframes und CRC-Quote prüfen.
+2. RMT-Puffer/Timing bei Symbolverlusten oder CRC-Fehlern nachziehen.
+3. NV-Indizes mit dem Servicemenü abgleichen.
+4. TX erst danach: Manchester-Encoder, CSMA, DE-Timing.

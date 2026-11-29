@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="950" viewBox="0 0 1400 950">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #2c3e50; stroke-width: 2; }
+      .boxTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 20px; font-weight: bold; fill: #2c3e50; }
+      .pin { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; fill: #2c3e50; }
+      .label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; fill: #666; }
+      .wire { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+      .gnd { stroke: #222222; }
+      .pwr { stroke: #c0392b; }
+      .data { stroke: #1f4e9c; }
+      .sig { stroke: #b9770e; }
+      .tx { stroke: #1e8449; }
+      .dir { stroke: #7d3c98; }
+      .nc { stroke: #999999; stroke-dasharray: 6 5; }
+      .note { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; fill: #333333; }
+      .warnTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #a04000; }
+      .warnBox { fill: #fff6e8; stroke: #e67e22; stroke-width: 2; }
+      .txBox { fill: #eafaf1; stroke: #1e8449; stroke-width: 2; }
+      .txTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #145a32; }
+      .isoBox { fill: #eef6ff; stroke: #2e86c1; stroke-width: 2; }
+      .isoTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: bold; fill: #1a5276; }
+      .legend { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; fill: #444; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="950" fill="#ffffff"/>
+
+  <text x="50" y="52" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="bold" fill="#1b2631">Windhager BIOWIN 2 – LON-Sniffer (RX/TX)</text>
+  <text x="50" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#555">LOLIN S2 Mini · MAX3485 (3,3 V) · RX + TX · TX standardmäßig hardwaremäßig gesperrt</text>
+
+  <!-- Legende -->
+  <line x1="820" y1="42" x2="860" y2="42" class="wire pwr"/>
+  <text x="868" y="47" class="legend">3,3 V</text>
+  <line x1="930" y1="42" x2="970" y2="42" class="wire gnd"/>
+  <text x="978" y="47" class="legend">GND</text>
+  <line x1="1035" y1="42" x2="1075" y2="42" class="wire data"/>
+  <text x="1083" y="47" class="legend">LON A/B</text>
+  <line x1="820" y1="68" x2="860" y2="68" class="wire sig"/>
+  <text x="868" y="73" class="legend">RO (RX)</text>
+  <line x1="930" y1="68" x2="970" y2="68" class="wire tx"/>
+  <text x="978" y="73" class="legend">DI (TX)</text>
+  <line x1="1035" y1="68" x2="1075" y2="68" class="wire dir"/>
+  <text x="1083" y="73" class="legend">DE (DIR)</text>
+
+  <!-- X17 -->
+  <rect x="50" y="150" width="240" height="300" rx="10" class="box"/>
+  <text x="70" y="185" class="boxTitle">Windhager X17</text>
+  <text x="70" y="208" class="label">Kessel-Schaltfeld, 4-polig</text>
+  <text x="70" y="250" class="pin">1  +12 V</text>
+  <text x="70" y="300" class="pin">2  GND</text>
+  <text x="70" y="350" class="pin">3  Lon+  (Lon A)</text>
+  <text x="70" y="400" class="pin">4  Lon-  (Lon B)</text>
+
+  <line x1="290" y1="245" x2="340" y2="245" class="wire nc"/>
+  <line x1="345" y1="240" x2="355" y2="250" class="wire nc"/>
+  <line x1="355" y1="240" x2="345" y2="250" class="wire nc"/>
+  <text x="365" y="240" class="label">NC</text>
+
+  <line x1="290" y1="295" x2="360" y2="295" class="wire gnd"/>
+  <line x1="290" y1="345" x2="400" y2="345" class="wire data"/>
+  <line x1="290" y1="395" x2="430" y2="395" class="wire data"/>
+
+  <!-- MAX3485 -->
+  <rect x="480" y="150" width="300" height="420" rx="10" class="box"/>
+  <text x="500" y="185" class="boxTitle">MAX3485 (3,3 V)</text>
+  <text x="500" y="208" class="label">RS-485-Transceiver, RX + TX</text>
+
+  <!-- linke Pins -->
+  <line x1="440" y1="235" x2="480" y2="235" class="wire data"/>
+  <text x="495" y="240" class="pin">A (6)</text>
+  <line x1="440" y1="295" x2="480" y2="295" class="wire data"/>
+  <text x="495" y="300" class="pin">B (7)</text>
+  <line x1="440" y1="355" x2="480" y2="355" class="wire gnd"/>
+  <text x="495" y="360" class="pin">GND (5)</text>
+
+  <!-- rechte Pins -->
+  <line x1="780" y1="235" x2="820" y2="235" class="wire pwr"/>
+  <text x="765" y="240" class="pin" text-anchor="end">VCC (8)</text>
+  <line x1="780" y1="295" x2="820" y2="295" class="wire sig"/>
+  <text x="765" y="300" class="pin" text-anchor="end">RO (1)</text>
+  <line x1="780" y1="355" x2="820" y2="355" class="wire tx"/>
+  <text x="765" y="360" class="pin" text-anchor="end">DI (4)</text>
+  <line x1="780" y1="415" x2="820" y2="415" class="wire dir"/>
+  <text x="765" y="420" class="pin" text-anchor="end">DE (3)</text>
+  <line x1="780" y1="475" x2="760" y2="475" class="wire gnd"/>
+  <text x="765" y="480" class="pin" text-anchor="end">RE (2)</text>
+
+  <!-- LON+ -> A -->
+  <path d="M 290 345 L 400 345 L 400 235 L 440 235" class="wire data"/>
+  <!-- LON- -> B -->
+  <path d="M 290 395 L 430 395 L 430 295 L 440 295" class="wire data"/>
+
+  <!-- GND von X17 mit Sprung über LON+ -->
+  <path d="M 290 295 L 360 295 L 360 338 A 7 7 0 0 1 360 352 L 360 680" class="wire gnd"/>
+  <circle cx="360" cy="680" r="4" fill="#222222"/>
+
+  <!-- Transceiver GND -->
+  <path d="M 480 355 L 445 355 L 445 680" class="wire gnd"/>
+  <circle cx="445" cy="680" r="4" fill="#222222"/>
+
+  <!-- RE auf GND (Empfänger bleibt an) -->
+  <path d="M 760 475 L 760 680" class="wire gnd"/>
+  <circle cx="760" cy="680" r="4" fill="#222222"/>
+
+  <!-- GND-Bus -->
+  <line x1="360" y1="680" x2="980" y2="680" class="wire gnd"/>
+
+  <!-- GND-Symbol -->
+  <line x1="650" y1="680" x2="650" y2="705" class="wire gnd"/>
+  <line x1="630" y1="705" x2="670" y2="705" class="wire gnd"/>
+  <line x1="637" y1="713" x2="663" y2="713" class="wire gnd"/>
+  <line x1="644" y1="721" x2="656" y2="721" class="wire gnd"/>
+  <text x="680" y="715" class="label">GND (Bezug)</text>
+
+  <!-- VCC -> 3V3 -->
+  <path d="M 780 235 L 880 235 L 880 210 L 960 210" class="wire pwr"/>
+  <text x="795" y="225" class="label">3,3 V</text>
+
+  <!-- 100 nF -->
+  <line x1="850" y1="235" x2="850" y2="270" class="wire pwr"/>
+  <line x1="838" y1="270" x2="862" y2="270" class="wire pwr"/>
+  <line x1="838" y1="280" x2="862" y2="280" class="wire pwr"/>
+  <line x1="850" y1="280" x2="850" y2="292" class="wire gnd"/>
+  <line x1="840" y1="292" x2="860" y2="292" class="wire gnd"/>
+  <line x1="844" y1="299" x2="856" y2="299" class="wire gnd"/>
+  <line x1="847" y1="306" x2="853" y2="306" class="wire gnd"/>
+  <text x="870" y="278" class="label">100 nF</text>
+  <text x="865" y="300" class="label">GND</text>
+
+  <!-- RO -> GPIO16 -->
+  <path d="M 780 295 L 820 295 L 820 330 L 960 330" class="wire sig"/>
+  <text x="830" y="322" class="label">RO → GPIO16</text>
+
+  <!-- DI <- GPIO17 -->
+  <path d="M 960 390 L 900 390 L 900 355 L 780 355" class="wire tx"/>
+  <text x="820" y="348" class="label">GPIO17 → DI</text>
+
+  <!-- DE -> J1 -> GPIO18 -->
+  <path d="M 780 415 L 830 415" class="wire dir"/>
+  <circle cx="840" cy="415" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2.5"/>
+  <circle cx="870" cy="415" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2.5"/>
+  <path d="M 870 415 L 910 415 L 910 450 L 960 450" class="wire dir"/>
+  <text x="832" y="398" class="label">TX EN</text>
+  <text x="848" y="440" class="label">J1</text>
+
+  <!-- 10k Pull-down an DE -->
+  <circle cx="820" cy="415" r="4" fill="#7d3c98"/>
+  <line x1="820" y1="415" x2="820" y2="450" class="wire gnd"/>
+  <rect x="812" y="450" width="16" height="40" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+  <line x1="820" y1="490" x2="820" y2="680" class="wire gnd"/>
+  <circle cx="820" cy="680" r="4" fill="#222222"/>
+  <text x="835" y="475" class="label">10k</text>
+
+  <!-- LOLIN S2 Mini -->
+  <rect x="1000" y="130" width="340" height="520" rx="10" class="box"/>
+  <text x="1020" y="165" class="boxTitle">LOLIN S2 Mini</text>
+  <text x="1020" y="188" class="label">ESP32-S2 · 3,3 V · USB-C</text>
+
+  <line x1="960" y1="210" x2="1000" y2="210" class="wire pwr"/>
+  <text x="1020" y="215" class="pin">3V3</text>
+  <line x1="920" y1="270" x2="1000" y2="270" class="wire gnd"/>
+  <text x="1020" y="275" class="pin">GND</text>
+  <line x1="960" y1="330" x2="1000" y2="330" class="wire sig"/>
+  <text x="1020" y="335" class="pin">GPIO16 (RX)</text>
+  <line x1="960" y1="390" x2="1000" y2="390" class="wire tx"/>
+  <text x="1020" y="395" class="pin">GPIO17 (TX)</text>
+  <line x1="960" y1="450" x2="1000" y2="450" class="wire dir"/>
+  <text x="1020" y="455" class="pin">GPIO18 (DIR)</text>
+
+  <!-- GND vom Board -->
+  <circle cx="980" cy="270" r="4" fill="#222222"/>
+  <path d="M 980 270 L 980 680" class="wire gnd"/>
+  <circle cx="980" cy="680" r="4" fill="#222222"/>
+
+  <!-- USB-C -->
+  <text x="1020" y="570" class="label">5 V via USB-C</text>
+  <rect x="1080" y="585" width="180" height="42" rx="6" fill="#f4f6f7" stroke="#7f8c8d" stroke-width="2"/>
+  <text x="1100" y="611" class="label">USB-C 5 V (Versorgung)</text>
+
+  <!-- Hinweisboxen -->
+  <rect x="50" y="750" width="620" height="165" rx="10" class="warnBox"/>
+  <text x="70" y="780" class="warnTitle">TX standardmäßig aus</text>
+  <text x="70" y="808" class="note">• J1 (TX EN) offen + 10k-Pull-down auf DE: Treiber bleibt aus.</text>
+  <text x="70" y="832" class="note">• J1 erst schließen, wenn die Software bewusst senden darf.</text>
+  <text x="70" y="856" class="note">• DE nie floaten lassen (Reset/Boot): Pull-down ist Pflicht.</text>
+  <text x="70" y="880" class="note">• RE auf GND: Empfänger läuft auch während TX (Listen-while-talk).</text>
+  <text x="70" y="904" class="note">• X17 +12 V nicht anschließen (nur GND, Lon+, Lon−).</text>
+
+  <rect x="700" y="750" width="640" height="165" rx="10" class="txBox"/>
+  <text x="720" y="780" class="txTitle">Schreiben erst nach Protokollprüfung</text>
+  <text x="720" y="808" class="note">• LON CSMA: Bus vor dem Senden abhören, Kollisionen erkennen.</text>
+  <text x="720" y="832" class="note">• Manchester-Codierung und CRC16 in Software erzeugen.</text>
+  <text x="720" y="856" class="note">• RMT-TX für die Flankenfolge; DE-Timing ist kritisch.</text>
+  <text x="720" y="880" class="note">• Isolation empfohlen: ADM2587E oder ADM2483 + B0505S.</text>
+  <text x="720" y="904" class="note">• Schreiben kann die Heizungsregelung stören: nur mit Freigabe.</text>
+</svg>

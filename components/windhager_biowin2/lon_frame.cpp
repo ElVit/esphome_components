@@ -1,0 +1,152 @@
+#include "lon_frame.h"
+
+namespace esphome {
+namespace windhager_biowin2 {
+
+namespace {
+
+// CRC16-CCITT table, polynomial 0x1021.
+const uint16_t CRC16_TABLE[256] = {
+    0x0000, 0x1021, 0x2042, 0x3063, 0x4084, 0x50A5, 0x60C6, 0x70E7, 0x8108, 0x9129, 0xA14A, 0xB16B, 0xC18C, 0xD1AD,
+    0xE1CE, 0xF1EF, 0x1231, 0x0210, 0x3273, 0x2252, 0x52B5, 0x4294, 0x72F7, 0x62D6, 0x9339, 0x8318, 0xB37B, 0xA35A,
+    0xD3BD, 0xC39C, 0xF3FF, 0xE3DE, 0x2462, 0x3443, 0x0420, 0x1401, 0x64E6, 0x74C7, 0x44A4, 0x5485, 0xA56A, 0xB54B,
+    0x8528, 0x9509, 0xE5EE, 0xF5CF, 0xC5AC, 0xD58D, 0x3653, 0x2672, 0x1611, 0x0630, 0x76D7, 0x66F6, 0x5695, 0x46B4,
+    0xB75B, 0xA77A, 0x9719, 0x8738, 0xF7DF, 0xE7FE, 0xD79D, 0xC7BC, 0x48C4, 0x58E5, 0x6886, 0x78A7, 0x0840, 0x1861,
+    0x2802, 0x3823, 0xC9CC, 0xD9ED, 0xE98E, 0xF9AF, 0x8948, 0x9969, 0xA90A, 0xB92B, 0x5AF5, 0x4AD4, 0x7AB7, 0x6A96,
+    0x1A71, 0x0A50, 0x3A33, 0x2A12, 0xDBFD, 0xCBDC, 0xFBBF, 0xEB9E, 0x9B79, 0x8B58, 0xBB3B, 0xAB1A, 0x6CA6, 0x7C87,
+    0x4CE4, 0x5CC5, 0x2C22, 0x3C03, 0x0C60, 0x1C41, 0xEDAE, 0xFD8F, 0xCDEC, 0xDDCD, 0xAD2A, 0xBD0B, 0x8D68, 0x9D49,
+    0x7E97, 0x6EB6, 0x5ED5, 0x4EF4, 0x3E13, 0x2E32, 0x1E51, 0x0E70, 0xFF9F, 0xEFBE, 0xDFDD, 0xCFFC, 0xBF1B, 0xAF3A,
+    0x9F59, 0x8F78, 0x9188, 0x81A9, 0xB1CA, 0xA1EB, 0xD10C, 0xC12D, 0xF14E, 0xE16F, 0x1080, 0x00A1, 0x30C2, 0x20E3,
+    0x5004, 0x4025, 0x7046, 0x6067, 0x83B9, 0x9398, 0xA3FB, 0xB3DA, 0xC33D, 0xD31C, 0xE37F, 0xF35E, 0x02B1, 0x1290,
+    0x22F3, 0x32D2, 0x4235, 0x5214, 0x6277, 0x7256, 0xB5EA, 0xA5CB, 0x95A8, 0x8589, 0xF56E, 0xE54F, 0xD52C, 0xC50D,
+    0x34E2, 0x24C3, 0x14A0, 0x0481, 0x7466, 0x6447, 0x5424, 0x4405, 0xA7DB, 0xB7FA, 0x8799, 0x97B8, 0xE75F, 0xF77E,
+    0xC71D, 0xD73C, 0x26D3, 0x36F2, 0x0691, 0x16B0, 0x6657, 0x7676, 0x4615, 0x5634, 0xD94C, 0xC96D, 0xF90E, 0xE92F,
+    0x99C8, 0x89E9, 0xB98A, 0xA9AB, 0x5844, 0x4865, 0x7806, 0x6827, 0x18C0, 0x08E1, 0x3882, 0x28A3, 0xCB7D, 0xDB5C,
+    0xEB3F, 0xFB1E, 0x8BF9, 0x9BD8, 0xABBB, 0xBB9A, 0x4A75, 0x5A54, 0x6A37, 0x7A16, 0x0AF1, 0x1AD0, 0x2AB3, 0x3A92,
+    0xFD2E, 0xED0F, 0xDD6C, 0xCD4D, 0xBDAA, 0xAD8B, 0x9DE8, 0x8DC9, 0x7C26, 0x6C07, 0x5C64, 0x4C45, 0x3CA2, 0x2C83,
+    0x1CE0, 0x0CC1, 0xEF1F, 0xFF3E, 0xCF5D, 0xDF7C, 0xAF9B, 0xBFBA, 0x8FD9, 0x9FF8, 0x6E17, 0x7E36, 0x4E55, 0x5E74,
+    0x2E93, 0x3EB2, 0x0ED1, 0x1EF0,
+};
+
+}  // namespace
+
+uint16_t lon_crc16(const uint8_t* data, size_t length) {
+  uint16_t crc = 0xFFFF;
+  for (size_t pos = 0; pos < length; pos++) {
+    crc = CRC16_TABLE[((crc >> 8) ^ data[pos]) & 0xFF] ^ (crc << 8);
+  }
+  return crc ^ 0xFFFF;
+}
+
+bool lon_frame_crc_ok(const LonFrame& frame) {
+  if (frame.length < 3) {
+    return false;
+  }
+  const uint16_t expected = (static_cast<uint16_t>(frame.data[frame.length - 2]) << 8) | frame.data[frame.length - 1];
+  return lon_crc16(frame.data, frame.length - 2) == expected;
+}
+
+LonParseResult lon_parse_frame(const LonFrame& frame, LonNvValue* out) {
+  if (out == nullptr || frame.length < 4 || !lon_frame_crc_ok(frame)) {
+    return LON_PARSE_NONE;
+  }
+
+  const uint8_t* payload = frame.data;
+  const size_t length = frame.length;  // includes the two CRC bytes
+
+  static const uint8_t DOMAIN_BITS[] = {0, 8, 24, 48};
+  static const uint8_t ADDRESS_BITS[] = {24, 24, 32, 72};
+
+  size_t pos = 0;
+
+  // Preamble byte.
+  if (pos >= length) {
+    return LON_PARSE_NONE;
+  }
+  pos++;
+
+  if (pos >= length) {
+    return LON_PARSE_NONE;
+  }
+
+  const uint8_t npdu = payload[pos];
+  const uint8_t pdu_format = (npdu >> 4) & 0x03;
+  const uint8_t address_format = (npdu >> 2) & 0x03;
+  const uint8_t domain_length = npdu & 0x03;
+
+  pos++;
+
+  // Source node is encoded in the second address byte.
+  if (pos + 1 >= length) {
+    return LON_PARSE_NONE;
+  }
+  const uint8_t source_node = payload[pos + 1] & 0x7F;
+
+  if (address_format == 2 && (payload[pos + 1] & 0x80) == 0) {
+    // Type 2b address.
+    pos += 2;
+  }
+
+  pos += ADDRESS_BITS[address_format] / 8;
+  pos += DOMAIN_BITS[domain_length] / 8;
+
+  if (pos >= length) {
+    return LON_PARSE_NONE;
+  }
+
+  switch (pdu_format) {
+  case 1: {
+    // APDU: NV fetch response.
+    const uint8_t spdu_type = (payload[pos] >> 4) & 0x07;
+    pos++;
+
+    if (spdu_type != 0x02 || pos >= length) {
+      return LON_PARSE_NONE;
+    }
+
+    const uint8_t apdu_type = payload[pos] >> 5;
+    const uint8_t apdu_command = payload[pos] & 0x1F;
+    pos++;
+
+    if (apdu_type != 1 || apdu_command != 0x13 || pos >= length) {
+      return LON_PARSE_NONE;
+    }
+
+    out->source_node = source_node;
+    out->nv_index = payload[pos++];
+    out->selector = 0;
+    out->is_selector = false;
+    out->payload = &payload[pos];
+    out->payload_len = (pos < length - 2) ? static_cast<uint8_t>(length - 2 - pos) : 0;
+    return LON_PARSE_NV;
+  }
+
+  case 3: {
+    // Selector broadcast.
+    if (pos + 1 >= length) {
+      return LON_PARSE_NONE;
+    }
+
+    const uint16_t destination = (static_cast<uint16_t>(payload[pos]) << 8) | payload[pos + 1];
+
+    if ((destination & 0xC000) != 0x8000) {
+      return LON_PARSE_NONE;
+    }
+
+    out->source_node = source_node;
+    out->nv_index = 0;
+    out->selector = destination & 0x3FFF;
+    out->is_selector = true;
+    pos += 2;
+    out->payload = &payload[pos];
+    out->payload_len = (pos < length - 2) ? static_cast<uint8_t>(length - 2 - pos) : 0;
+    return LON_PARSE_SELECTOR;
+  }
+
+  default:
+    return LON_PARSE_NONE;
+  }
+}
+
+}  // namespace windhager_biowin2
+}  // namespace esphome
