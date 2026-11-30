@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #2c3e50; stroke-width: 2; }
+      .boxTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: bold; fill: #2c3e50; }
+      .boxSub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #666; }
+      .pin { font-family: "DejaVu Sans Mono", monospace; font-size: 11.5px; fill: #2c3e50; }
+      .label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #555; }
+      .code { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; font-weight: bold; fill: #1a5276; }
+      .wire { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .gnd { stroke: #222222; }
+      .pwr { stroke: #c0392b; }
+      .pwr5 { stroke: #d35400; }
+      .data { stroke: #1f4e9c; }
+      .sig { stroke: #b9770e; }
+      .tx { stroke: #1e8449; }
+      .dir { stroke: #7d3c98; }
+      .nc { stroke: #999999; stroke-dasharray: 6 5; }
+      .dash { stroke: #2e86c1; stroke-width: 2; stroke-dasharray: 10 8; }
+      .note { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; fill: #333333; }
+      .warnTitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: bold; fill: #a04000; }
+      .warnBox { fill: #fff6e8; stroke: #e67e22; stroke-width: 2; }
+      .infoBox { fill: #eef6ff; stroke: #2e86c1; stroke-width: 2; }
+      .dotG { fill: #ffffff; stroke: #222222; stroke-width: 1.8; }
+      .dotP { fill: #ffffff; stroke: #c0392b; stroke-width: 1.8; }
+      .dotO { fill: #ffffff; stroke: #d35400; stroke-width: 1.8; }
+      .dotS { fill: #ffffff; stroke: #b9770e; stroke-width: 1.8; }
+      .dotT { fill: #ffffff; stroke: #1e8449; stroke-width: 1.8; }
+      .dotV { fill: #ffffff; stroke: #7d3c98; stroke-width: 1.8; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1060" fill="#ffffff"/>
+
+  <!-- Isolationsbarriere zuerst, wird von den Boxen ueberdeckt -->
+  <line x1="540" y1="118" x2="540" y2="920" class="dash"/>
+  <text x="552" y="132" class="label" fill="#1a5276">Isolationsbarriere</text>
+
+  <text x="40" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="bold" fill="#1b2631">Variante 1 – ADM2483 + B0505S</text>
+  <text x="40" y="66" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#555">Jeder Draht eingezeichnet. Netze über Codes: G1, G2, 5I, 3V, 5U, RX, TX, DIR (Legende unten).</text>
+
+  <!-- ================= X17 ================= -->
+  <rect x="40" y="180" width="200" height="240" rx="10" class="box"/>
+  <text x="55" y="210" class="boxTitle">Windhager X17</text>
+  <text x="55" y="228" class="boxSub">Kessel-Schaltfeld</text>
+  <text x="55" y="250" class="pin">1  +12 V</text>
+  <text x="55" y="295" class="pin">2  GND</text>
+  <text x="55" y="340" class="pin">3  Lon+ (A)</text>
+  <text x="55" y="385" class="pin">4  Lon− (B)</text>
+
+  <!-- +12 V NC -->
+  <line x1="240" y1="250" x2="272" y2="250" class="wire nc"/>
+  <line x1="274" y1="244" x2="286" y2="256" class="wire nc"/>
+  <line x1="286" y1="244" x2="274" y2="256" class="wire nc"/>
+  <text x="294" y="254" class="label">NC</text>
+
+  <!-- X17 GND -> G2 -->
+  <line x1="240" y1="295" x2="265" y2="295" class="wire gnd"/>
+  <circle cx="265" cy="295" r="11" class="dotG"/>
+  <text x="265" y="299" class="code" text-anchor="middle">G2</text>
+
+  <!-- Lon+ / Lon- direkt -->
+  <line x1="240" y1="340" x2="380" y2="340" class="wire data"/>
+  <line x1="240" y1="385" x2="380" y2="385" class="wire data"/>
+
+  <!-- ================= ADM2483 ================= -->
+  <rect x="380" y="140" width="320" height="560" rx="10" class="box"/>
+  <text x="395" y="172" class="boxTitle">ADM2483</text>
+  <text x="395" y="190" class="boxSub">isolierter RS-485 · 2,5 kV</text>
+
+  <!-- Busseite links -->
+  <text x="395" y="340" class="pin">12  A</text>
+  <text x="395" y="385" class="pin">13  B</text>
+  <text x="395" y="560" class="pin">9   GND2</text>
+  <text x="395" y="620" class="pin">15  GND2</text>
+  <text x="395" y="680" class="pin">16  VDD2</text>
+
+  <!-- Logikseite rechts -->
+  <text x="685" y="200" class="pin" text-anchor="end">1  VDD1</text>
+  <text x="685" y="250" class="pin" text-anchor="end">2  GND1</text>
+  <text x="685" y="300" class="pin" text-anchor="end">3  RxD</text>
+  <text x="685" y="350" class="pin" text-anchor="end">4  /RE</text>
+  <text x="685" y="400" class="pin" text-anchor="end">6  TxD</text>
+  <text x="685" y="450" class="pin" text-anchor="end">7  PV</text>
+  <text x="685" y="500" class="pin" text-anchor="end">8  GND1</text>
+  <text x="685" y="550" class="pin" text-anchor="end">5  DE</text>
+
+  <!-- GND2 Pins -->
+  <line x1="380" y1="560" x2="355" y2="560" class="wire gnd"/>
+  <circle cx="355" cy="560" r="11" class="dotG"/>
+  <text x="355" y="564" class="code" text-anchor="middle">G2</text>
+
+  <line x1="380" y1="620" x2="355" y2="620" class="wire gnd"/>
+  <circle cx="355" cy="620" r="11" class="dotG"/>
+  <text x="355" y="624" class="code" text-anchor="middle">G2</text>
+
+  <!-- VDD2 -> 5I -->
+  <line x1="380" y1="680" x2="355" y2="680" class="wire pwr5"/>
+  <circle cx="355" cy="680" r="11" class="dotO"/>
+  <text x="355" y="684" class="code" text-anchor="middle">5I</text>
+
+  <!-- VDD1 -> 3V -->
+  <line x1="700" y1="200" x2="735" y2="200" class="wire pwr"/>
+  <circle cx="735" cy="200" r="11" class="dotP"/>
+  <text x="735" y="204" class="code" text-anchor="middle">3V</text>
+
+  <!-- GND1 (2) -> G1 -->
+  <line x1="700" y1="250" x2="735" y2="250" class="wire gnd"/>
+  <circle cx="735" cy="250" r="11" class="dotG"/>
+  <text x="735" y="254" class="code" text-anchor="middle">G1</text>
+
+  <!-- RxD -> RX -->
+  <line x1="700" y1="300" x2="740" y2="300" class="wire sig"/>
+  <circle cx="740" cy="300" r="11" class="dotS"/>
+  <text x="740" y="304" class="code" text-anchor="middle">RX</text>
+
+  <!-- /RE -> G1 -->
+  <line x1="700" y1="350" x2="735" y2="350" class="wire gnd"/>
+  <circle cx="735" cy="350" r="11" class="dotG"/>
+  <text x="735" y="354" class="code" text-anchor="middle">G1</text>
+
+  <!-- TxD -> TX -->
+  <line x1="700" y1="400" x2="740" y2="400" class="wire tx"/>
+  <circle cx="740" cy="400" r="11" class="dotT"/>
+  <text x="740" y="404" class="code" text-anchor="middle">TX</text>
+
+  <!-- PV -> 10k -> 3V -->
+  <line x1="700" y1="450" x2="710" y2="450" class="wire pwr"/>
+  <rect x="710" y="442" width="40" height="16" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+  <line x1="750" y1="450" x2="765" y2="450" class="wire pwr"/>
+  <circle cx="765" cy="450" r="11" class="dotP"/>
+  <text x="765" y="454" class="code" text-anchor="middle">3V</text>
+  <text x="718" y="435" class="label">10k</text>
+
+  <!-- GND1 (8) -> G1 -->
+  <line x1="700" y1="500" x2="735" y2="500" class="wire gnd"/>
+  <circle cx="735" cy="500" r="11" class="dotG"/>
+  <text x="735" y="504" class="code" text-anchor="middle">G1</text>
+
+  <!-- DE -> J1 -> DIR, mit 10k Pull-down nach GND1 -->
+  <line x1="700" y1="550" x2="740" y2="550" class="wire dir"/>
+  <circle cx="720" cy="550" r="5" fill="#7d3c98"/>
+  <circle cx="745" cy="550" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2.2"/>
+  <circle cx="765" cy="550" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2.2"/>
+  <line x1="770" y1="550" x2="781" y2="550" class="wire dir"/>
+  <circle cx="795" cy="550" r="14" class="dotV"/>
+  <text x="795" y="554" class="code" text-anchor="middle" font-size="10">DIR</text>
+  <text x="755" y="538" class="label" text-anchor="middle">J1</text>
+
+  <line x1="720" y1="550" x2="720" y2="562" class="wire gnd"/>
+  <rect x="712" y="562" width="16" height="30" fill="#ffffff" stroke="#222222" stroke-width="2"/>
+  <line x1="720" y1="592" x2="720" y2="604" class="wire gnd"/>
+  <circle cx="720" cy="616" r="11" class="dotG"/>
+  <text x="720" y="620" class="code" text-anchor="middle">G1</text>
+  <text x="732" y="582" class="label">10k</text>
+
+  <!-- ================= ESP32 ================= -->
+  <rect x="1000" y="160" width="380" height="520" rx="10" class="box"/>
+  <text x="1018" y="190" class="boxTitle">LOLIN S2 Mini</text>
+  <text x="1018" y="208" class="boxSub">ESP32-S2 · USB · 3,3 V</text>
+
+  <text x="1018" y="250" class="pin">3V3</text>
+  <text x="1018" y="300" class="pin">GND</text>
+  <text x="1018" y="350" class="pin">GPIO16 (RX)</text>
+  <text x="1018" y="400" class="pin">GPIO17 (TX)</text>
+  <text x="1018" y="450" class="pin">GPIO18 (DIR)</text>
+  <text x="1018" y="540" class="pin">5V (USB)</text>
+
+  <line x1="1000" y1="250" x2="965" y2="250" class="wire pwr"/>
+  <circle cx="965" cy="250" r="11" class="dotP"/>
+  <text x="965" y="254" class="code" text-anchor="middle">3V</text>
+
+  <line x1="1000" y1="300" x2="965" y2="300" class="wire gnd"/>
+  <circle cx="965" cy="300" r="11" class="dotG"/>
+  <text x="965" y="304" class="code" text-anchor="middle">G1</text>
+
+  <line x1="1000" y1="350" x2="965" y2="350" class="wire sig"/>
+  <circle cx="965" cy="350" r="11" class="dotS"/>
+  <text x="965" y="354" class="code" text-anchor="middle">RX</text>
+
+  <line x1="1000" y1="400" x2="965" y2="400" class="wire tx"/>
+  <circle cx="965" cy="400" r="11" class="dotT"/>
+  <text x="965" y="404" class="code" text-anchor="middle">TX</text>
+
+  <line x1="1000" y1="450" x2="965" y2="450" class="wire dir"/>
+  <circle cx="965" cy="450" r="14" class="dotV"/>
+  <text x="965" y="454" class="code" text-anchor="middle" font-size="10">DIR</text>
+
+  <line x1="1000" y1="540" x2="965" y2="540" class="wire pwr5"/>
+  <circle cx="965" cy="540" r="11" class="dotO"/>
+  <text x="965" y="544" class="code" text-anchor="middle">5U</text>
+
+  <!-- ================= B0505S ================= -->
+  <rect x="380" y="760" width="320" height="140" rx="10" class="box"/>
+  <text x="395" y="790" class="boxTitle">B0505S-1W</text>
+  <text x="395" y="808" class="boxSub">5 V → 5 V isoliert · 1 kV</text>
+
+  <text x="395" y="830" class="pin">+Vout</text>
+  <text x="395" y="870" class="pin">−Vout</text>
+  <text x="685" y="830" class="pin" text-anchor="end">+Vin</text>
+  <text x="685" y="870" class="pin" text-anchor="end">−Vin</text>
+
+  <line x1="380" y1="830" x2="355" y2="830" class="wire pwr5"/>
+  <circle cx="355" cy="830" r="11" class="dotO"/>
+  <text x="355" y="834" class="code" text-anchor="middle">5I</text>
+
+  <line x1="380" y1="870" x2="355" y2="870" class="wire gnd"/>
+  <circle cx="355" cy="870" r="11" class="dotG"/>
+  <text x="355" y="874" class="code" text-anchor="middle">G2</text>
+
+  <line x1="700" y1="830" x2="735" y2="830" class="wire pwr5"/>
+  <circle cx="735" cy="830" r="11" class="dotO"/>
+  <text x="735" y="834" class="code" text-anchor="middle">5U</text>
+
+  <line x1="700" y1="870" x2="735" y2="870" class="wire gnd"/>
+  <circle cx="735" cy="870" r="11" class="dotG"/>
+  <text x="735" y="874" class="code" text-anchor="middle">G1</text>
+
+  <!-- ================= Info-Box Isolation ================= -->
+  <rect x="1000" y="720" width="380" height="170" rx="8" class="infoBox"/>
+  <text x="1015" y="745" class="warnTitle" fill="#1a5276">Isolation</text>
+  <text x="1015" y="770" class="note">• ADM2483: 2,5 kV (Signale)</text>
+  <text x="1015" y="790" class="note">• B0505S: 1 kV (Versorgung)</text>
+  <text x="1015" y="810" class="note">• Gesamt: 1 kV (B0505S begrenzt)</text>
+  <text x="1015" y="830" class="note">• GND1/GND2 nicht verbinden</text>
+  <text x="1015" y="850" class="note">• Trennschlitz ≥ 8 mm</text>
+  <text x="1015" y="870" class="note">• Keine Leiterbahn über die Barriere</text>
+
+  <!-- ================= Legende ================= -->
+  <rect x="40" y="930" width="460" height="115" rx="8" class="infoBox"/>
+  <text x="55" y="955" class="warnTitle" fill="#1a5276">Code-Legende</text>
+  <text x="55" y="980" class="note">G1 = GND1 (Logik/USB) · G2 = GND2 (Bus)</text>
+  <text x="55" y="1000" class="note">5I = 5V_ISO · 3V = 3V3 · 5U = 5V_USB</text>
+  <text x="55" y="1020" class="note">RX / TX / DIR = Signale zum ESP32</text>
+  <text x="55" y="1040" class="note">Gleiche Codes sind elektrisch verbunden.</text>
+
+  <rect x="520" y="930" width="460" height="115" rx="8" class="warnBox"/>
+  <text x="535" y="955" class="warnTitle">Wichtig</text>
+  <text x="535" y="980" class="note">• J1 offen = DE low = Treiber aus.</text>
+  <text x="535" y="1000" class="note">• DE: 10 kΩ Pull-down nach GND1.</text>
+  <text x="535" y="1020" class="note">• Kein 120 Ω ergänzen – Bus ist terminiert.</text>
+  <text x="535" y="1040" class="note">• X17 +12 V nicht anschließen.</text>
+
+  <rect x="1000" y="930" width="380" height="115" rx="8" class="infoBox"/>
+  <text x="1015" y="955" class="warnTitle" fill="#1a5276">Puffer / Vorlast</text>
+  <text x="1015" y="980" class="note">• 330 Ω zwischen 5V_ISO und GND2</text>
+  <text x="1015" y="1000" class="note">• 10 µF + 100 nF an 5V_ISO/GND2</text>
+  <text x="1015" y="1020" class="note">• 100 nF an 5V_USB/GND1</text>
+  <text x="1015" y="1040" class="note">• B0505S ist ungeregelt → Vorlast nötig</text>
+</svg>

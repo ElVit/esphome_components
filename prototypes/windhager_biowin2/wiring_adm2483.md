@@ -2,9 +2,9 @@
 
 **Status:** Plan, noch nicht aufgebaut/getestet.
 
-![Blockbild](wiring_adm2483.png)
-
-[SVG-Version](wiring_adm2483.svg)
+Grafischer Verdrahtungsplan:
+[`variant1_adm2483_wiring.svg`](variant1_adm2483_wiring.svg) ·
+[`variant1_adm2483_wiring.png`](variant1_adm2483_wiring.png)
 
 ## Wichtig zuerst
 

@@ -34,11 +34,6 @@ Komponente: [`components/windhager_biowin2/`](../../components/windhager_biowin2
 | – | verdrilltes Adernpaar Lon+/Lon− + GND |
 | optional | SM712 TVS, ADM2587E (isoliert) |
 
-Schaltplan:
-
-- [`wiring_lolin_s2.svg`](wiring_lolin_s2.svg)
-- [`wiring_lolin_s2.png`](wiring_lolin_s2.png)
-
 ## Verdrahtung
 
 ### Kessel X17 → MAX3485
@@ -67,15 +62,40 @@ Der Abschlusswiderstand zwischen 12/13 bleibt gesteckt.
 **J1 offen** = DE über 10 kΩ auf GND, Treiber aus. Erst schließen, wenn
 TX-Software verifiziert ist.
 
+## Isolierte Varianten – grafische Verdrahtung
+
+Beide Pläne zeigen jeden Draht. Gleiche Netz-Codes (`G1`, `G2`, `5I`, `3V`,
+`5U`, `RX`, `TX`, `DIR`) sind elektrisch verbunden.
+
+### Variante 1 – ADM2483 + B0505S
+
+Kompakt, Signalisolierung im ADM2483 (2,5 kV), Versorgung isoliert über
+B0505S (1 kV). Kein ADuM1201 nötig.
+
+[![Variante 1](variant1_adm2483_wiring.png)](variant1_adm2483_wiring.svg)
+
+- [SVG](variant1_adm2483_wiring.svg) · [PNG](variant1_adm2483_wiring.png)
+- Details: [`wiring_adm2483.md`](wiring_adm2483.md)
+
+### Variante 2 – 2× ADuM1201 + MAX485 + B0505S + 2N7000
+
+Für die vorhandenen Bauteile. Der 2N7000 invertiert DE; GPIO18 ist
+**active-low** (LOW = senden). J1 offen → VIB high → DE low → Treiber aus.
+
+[![Variante 2](variant2_adum1201_wiring.png)](variant2_adum1201_wiring.svg)
+
+- [SVG](variant2_adum1201_wiring.svg) · [PNG](variant2_adum1201_wiring.png)
+- Details: [`wiring_adum1201.md`](wiring_adum1201.md)
+
 ## Dateien
 
 | Datei | Inhalt |
 | --- | --- |
-| `wiring_lolin_s2.svg/.png` | Schaltplan RX/TX mit MAX3485 |
 | `wiring_lolin_s2.md` | Ausführliche Verdrahtung, Varianten, Inbetriebnahme |
-| `wiring_adm2483.svg/.png` | Blockbild ADM2483 + B0505S (ADuM1201 optional) |
 | `wiring_adm2483.md` | Verdrahtungsplan ADM2483 + B0505S, Plan B/C |
+| `variant1_adm2483_wiring.svg/.png` | Grafischer Verdrahtungsplan ADM2483 + B0505S |
 | `wiring_adum1201.md` | Verdrahtungsplan 2× ADuM1201 + MAX485 + B0505S + 2N7000 |
+| `variant2_adum1201_wiring.svg/.png` | Grafischer Verdrahtungsplan 2× ADuM1201 + MAX485 |
 | `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp für S2 |
 | `nv_referenz.md` | NV-Indizes, SNVT-Typen, Index-Konflikte |
 | `lon_bus_fakten.md` | Busphysik, Anschlüsse, Terminierung, Quellen |

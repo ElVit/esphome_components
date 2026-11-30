@@ -6,9 +6,9 @@ RX (RMT, LonTalk-Parser, SNVT-Dekodierung); Senden ist vorbereitet, aber noch
 nicht implementiert. **TX ist hardwareseitig standardmäßig gesperrt**
 (Jumper J1 offen + 10k-Pull-down).
 
-![Schaltplan](wiring_lolin_s2.png)
-
-[SVG-Version (skalierbar)](wiring_lolin_s2.svg)
+> Die frühere Schaltplan-Grafik (MAX3485) wurde entfernt. Die aktuellen
+> grafischen Pläne sind die beiden isolierten Varianten im
+> [`README.md`](README.md).
 
 ## 1. Bauteile
 
