@@ -1,11 +1,189 @@
 #include "panasonic_heatpump_sensor.h"
 
+#include <cmath>
+
 namespace esphome {
 namespace panasonic_heatpump {
 static const char* const TAG = "panasonic_heatpump.sensor";
+
+namespace {
+constexpr float OUT_OF_RANGE_EPSILON = 0.001f;
+
+bool is_near(float value, float reference) {
+  return std::fabs(value - reference) <= OUT_OF_RANGE_EPSILON;
+}
+}  // namespace
+
 void PanasonicHeatpumpSensor::dump_config() {
   LOG_SENSOR("", "Panasonic Heatpump Sensor", this);
   delay(10);
+}
+
+bool PanasonicHeatpumpSensor::is_unsupported_(float value) const {
+  // A heat pump that does not provide a field sends 0. The normal formula turns
+  // that into one of these out-of-range values. See
+  // analysis/panasonic_heatpump/heishamon-not-supported-values.md.
+  switch (this->id_) {
+  case SensorIds::CONF_TOP1:
+    // (0 - 1) / 256 + 0 = -0.00390625
+    return value < 0.0f;
+  case SensorIds::CONF_TOP5:
+  case SensorIds::CONF_TOP6:
+    // -128 + (-0.25 ... 1.5) = -128.25 ... -126.5
+    return value <= -126.0f;
+  case SensorIds::CONF_TOP146:
+    // 0 is not a documented zone configuration code.
+    return is_near(value, 0.0f);
+  case SensorIds::CONF_TOP64:
+    return is_near(value, -0.2f * 0.980665f);
+  case SensorIds::CONF_TOP66:
+    return is_near(value, -50.0f * 0.980665f);
+  case SensorIds::CONF_TOP115:
+    return is_near(value, -0.02f);
+  case SensorIds::CONF_TOP127:
+  case SensorIds::CONF_TOP128:
+    return is_near(value, -0.5f);
+  case SensorIds::CONF_TOP174:
+  case SensorIds::CONF_TOP175:
+  case SensorIds::CONF_TOP176:
+    return is_near(value, -5.0f);
+  case SensorIds::CONF_TOP177:
+  case SensorIds::CONF_TOP178:
+  case SensorIds::CONF_TOP193:
+  case SensorIds::CONF_TOP195:
+  case SensorIds::CONF_TOP196:
+    return is_near(value, -4.0f);
+  case SensorIds::CONF_TOP184:
+  case SensorIds::CONF_TOP185:
+  case SensorIds::CONF_TOP186:
+  case SensorIds::CONF_TOP187:
+  case SensorIds::CONF_TOP188:
+  case SensorIds::CONF_TOP189:
+  case SensorIds::CONF_TOP190:
+    return is_near(value, -0.1f);
+  case SensorIds::CONF_TOP62:
+  case SensorIds::CONF_TOP63:
+    return is_near(value, -10.0f);
+  case SensorIds::CONF_TOP65:
+    return is_near(value, -50.0f);
+  case SensorIds::CONF_TOP67:
+    return is_near(value, -0.2f);
+  case SensorIds::CONF_TOP158:
+  case SensorIds::CONF_TOP172:
+    return is_near(value, -30.0f);
+  case SensorIds::CONF_TOP15:
+  case SensorIds::CONF_TOP16:
+  case SensorIds::CONF_TOP38:
+  case SensorIds::CONF_TOP39:
+  case SensorIds::CONF_TOP40:
+  case SensorIds::CONF_TOP41:
+    return is_near(value, -200.0f);
+  case SensorIds::CONF_TOP8:
+  case SensorIds::CONF_TOP11:
+  case SensorIds::CONF_TOP12:
+  case SensorIds::CONF_TOP71:
+  case SensorIds::CONF_TOP90:
+  case SensorIds::CONF_TOP91:
+  case SensorIds::CONF_TOP93:
+  case SensorIds::CONF_TOP95:
+  case SensorIds::CONF_TOP96:
+  case SensorIds::CONF_TOP136:
+  case SensorIds::CONF_TOP137:
+  case SensorIds::CONF_TOP138:
+  case SensorIds::CONF_TOP142:
+  case SensorIds::CONF_TOP147:
+  case SensorIds::CONF_TOP154:
+  case SensorIds::CONF_TOP155:
+  case SensorIds::CONF_TOP156:
+  case SensorIds::CONF_TOP157:
+  case SensorIds::CONF_TOP159:
+  case SensorIds::CONF_TOP173:
+  case SensorIds::CONF_TOP197:
+  case SensorIds::CONF_XTOP0:
+  case SensorIds::CONF_XTOP1:
+  case SensorIds::CONF_XTOP2:
+  case SensorIds::CONF_XTOP3:
+  case SensorIds::CONF_XTOP4:
+  case SensorIds::CONF_XTOP5:
+    return is_near(value, -1.0f);
+  case SensorIds::CONF_TOP36:
+  case SensorIds::CONF_TOP37:
+  case SensorIds::CONF_TOP46:
+  case SensorIds::CONF_TOP47:
+  case SensorIds::CONF_TOP48:
+    // Optional zone, buffer, solar and pool sensors report 0x32 (-78 °C)
+    // when the sensor is not installed.
+    return is_near(value, -128.0f) || is_near(value, -78.0f);
+  case SensorIds::CONF_TOP7:
+  case SensorIds::CONF_TOP9:
+  case SensorIds::CONF_TOP10:
+  case SensorIds::CONF_TOP14:
+  case SensorIds::CONF_TOP21:
+  case SensorIds::CONF_TOP22:
+  case SensorIds::CONF_TOP23:
+  case SensorIds::CONF_TOP24:
+  case SensorIds::CONF_TOP25:
+  case SensorIds::CONF_TOP27:
+  case SensorIds::CONF_TOP28:
+  case SensorIds::CONF_TOP29:
+  case SensorIds::CONF_TOP30:
+  case SensorIds::CONF_TOP31:
+  case SensorIds::CONF_TOP32:
+  case SensorIds::CONF_TOP33:
+  case SensorIds::CONF_TOP34:
+  case SensorIds::CONF_TOP35:
+  case SensorIds::CONF_TOP42:
+  case SensorIds::CONF_TOP43:
+  case SensorIds::CONF_TOP45:
+  case SensorIds::CONF_TOP49:
+  case SensorIds::CONF_TOP50:
+  case SensorIds::CONF_TOP51:
+  case SensorIds::CONF_TOP52:
+  case SensorIds::CONF_TOP53:
+  case SensorIds::CONF_TOP54:
+  case SensorIds::CONF_TOP55:
+  case SensorIds::CONF_TOP56:
+  case SensorIds::CONF_TOP57:
+  case SensorIds::CONF_TOP70:
+  case SensorIds::CONF_TOP72:
+  case SensorIds::CONF_TOP73:
+  case SensorIds::CONF_TOP74:
+  case SensorIds::CONF_TOP75:
+  case SensorIds::CONF_TOP77:
+  case SensorIds::CONF_TOP78:
+  case SensorIds::CONF_TOP79:
+  case SensorIds::CONF_TOP80:
+  case SensorIds::CONF_TOP82:
+  case SensorIds::CONF_TOP83:
+  case SensorIds::CONF_TOP84:
+  case SensorIds::CONF_TOP85:
+  case SensorIds::CONF_TOP86:
+  case SensorIds::CONF_TOP87:
+  case SensorIds::CONF_TOP88:
+  case SensorIds::CONF_TOP89:
+  case SensorIds::CONF_TOP97:
+  case SensorIds::CONF_TOP98:
+  case SensorIds::CONF_TOP102:
+  case SensorIds::CONF_TOP103:
+  case SensorIds::CONF_TOP104:
+  case SensorIds::CONF_TOP105:
+  case SensorIds::CONF_TOP113:
+  case SensorIds::CONF_TOP116:
+  case SensorIds::CONF_TOP117:
+  case SensorIds::CONF_TOP118:
+  case SensorIds::CONF_TOP131:
+  case SensorIds::CONF_TOP134:
+  case SensorIds::CONF_TOP135:
+  case SensorIds::CONF_TOP152:
+  case SensorIds::CONF_TOP153:
+  case SensorIds::CONF_TOP169:
+  case SensorIds::CONF_TOP171:
+  case SensorIds::CONF_TOP191:
+  case SensorIds::CONF_TOP192:
+    return is_near(value, -128.0f);
+  default:
+    return false;
+  }
 }
 
 void PanasonicHeatpumpSensor::publish_new_state(const std::vector<uint8_t>& data) {
@@ -688,6 +866,13 @@ void PanasonicHeatpumpSensor::publish_new_state(const std::vector<uint8_t>& data
   default:
     return;
   };
+
+  if (!this->parent_->get_report_unsupported_values() && this->is_unsupported_(new_state)) {
+    if (this->has_state() && std::isnan(this->get_state()))
+      return;
+    this->publish_state(NAN);
+    return;
+  }
 
   this->publish_state(new_state);
 }

@@ -154,6 +154,7 @@ panasonic_heatpump:
   uart_id: uart_heatpump
   uart_client_id: uart_client
   log_uart_msg: true
+  report_unsupported_values: false
   update_interval: 3s
 ```
 

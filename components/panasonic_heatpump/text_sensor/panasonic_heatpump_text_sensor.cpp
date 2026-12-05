@@ -189,6 +189,13 @@ void PanasonicHeatpumpTextSensor::publish_new_state(const std::vector<uint8_t>& 
     return;
   };
 
+  if (new_state == "UNDEFINED") {
+    if (this->has_state() && this->get_state() == "unknown")
+      return;
+    this->publish_state("unknown");
+    return;
+  }
+
   this->publish_state(new_state);
 }
 }  // namespace panasonic_heatpump

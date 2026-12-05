@@ -12,6 +12,7 @@ CONF_UART_CLIENT = "uart_client_id"
 CONF_UART_CLIENT_TIMEOUT = "uart_client_timeout"
 CONF_REQUEST_SEND_INTERVAL = "request_send_interval"
 CONF_LOG_UART_MSG = "log_uart_msg"
+CONF_REPORT_UNSUPPORTED_VALUES = "report_unsupported_values"
 
 ARDUINO_BRANCH_URL = "https://github.com/ElVit/esphome_components/tree/heatpump/arduino"
 
@@ -48,6 +49,7 @@ CONFIG_SCHEMA = cv.All(
                 CONF_REQUEST_SEND_INTERVAL, default="250ms"
             ): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_LOG_UART_MSG, default=False): cv.boolean,
+            cv.Optional(CONF_REPORT_UNSUPPORTED_VALUES, default=False): cv.boolean,
         }
     )
     .extend(cv.polling_component_schema("3s"))
@@ -76,3 +78,4 @@ async def to_code(config):
 
     cg.add(var.set_request_send_interval(config[CONF_REQUEST_SEND_INTERVAL]))
     cg.add(var.set_log_uart_msg(config[CONF_LOG_UART_MSG]))
+    cg.add(var.set_report_unsupported_values(config[CONF_REPORT_UNSUPPORTED_VALUES]))

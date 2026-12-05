@@ -31,7 +31,7 @@ For protocol definitions, use the relevant current HeishaMon release documentati
    - `text_sensor` for enumerations and readable labels. Add a lookup array in `decode.h` and its out-of-class definition in `decode.cpp`, following existing tables.
 3. In that platform's `__init__.py`, add the `CONF_TOP...` constant, append it to `TYPES`, and add a `cv.Optional(...)` schema with correct units, device class, state class, and options. `to_code()` assigns `set_id(index)` from `TYPES`.
 4. Add the same ID at the matching position in the platform's C++ enum in its header. The Python `TYPES` order and C++ enum order must be identical. Prefer appending new IDs so existing positional IDs do not shift.
-5. Add the C++ `publish_new_state()` case using the documented byte and centralized `PanasonicDecode` helpers. Put a new reusable conversion/bit helper in `decode.h` and `decode.cpp`; preserve sentinel values and avoid interpreting undocumented bit patterns. Text entities should use the existing `getTextState()` pattern.
+5. Add the C++ `publish_new_state()` case using the documented byte and centralized `PanasonicDecode` helpers. Put a new reusable conversion/bit helper in `decode.h` and `decode.cpp`; preserve out-of-range values and avoid interpreting undocumented bit patterns. Text entities should use the existing `getTextState()` pattern.
 6. Add the entity to the full test YAML, `example_panasonic_heatpump.yaml`, and the corresponding supported-entity section in `components/panasonic_heatpump/README.md`.
 
 ## Add a SET

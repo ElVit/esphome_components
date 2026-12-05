@@ -89,6 +89,12 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void set_log_uart_msg(bool active) {
     this->log_uart_msg_ = active;
   }
+  void set_report_unsupported_values(bool active) {
+    this->report_unsupported_values_ = active;
+  }
+  bool get_report_unsupported_values() const {
+    return this->report_unsupported_values_;
+  }
   // functions to use in esphome lambda
   int get_response_byte(const int index);
   int get_extra_response_byte(const int index);
@@ -133,6 +139,7 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
  protected:
   // options variables
   bool log_uart_msg_{false};
+  bool report_unsupported_values_{false};
   std::atomic<uint32_t> last_client_request_time_{0};
   uint32_t uart_client_timeout_{10000};                      // 10 sec
   static const uint32_t DEFAULT_REQUEST_SEND_INTERVAL{250};  // 250 ms

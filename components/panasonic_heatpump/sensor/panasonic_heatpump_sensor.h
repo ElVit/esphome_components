@@ -152,6 +152,9 @@ class PanasonicHeatpumpSensor : public sensor::Sensor,
   PanasonicHeatpumpSensor() = default;
   void dump_config() override;
   void publish_new_state(const std::vector<uint8_t>& data) override;
+
+ protected:
+  bool is_unsupported_(float value) const;
 };
 }  // namespace panasonic_heatpump
 }  // namespace esphome

@@ -96,6 +96,9 @@ class TestPanasonicHeatpumpConfig:
         assert hasattr(ph_init, "CONF_REQUEST_SEND_INTERVAL")
         assert ph_init.CONF_REQUEST_SEND_INTERVAL == "request_send_interval"
 
+        assert hasattr(ph_init, "CONF_REPORT_UNSUPPORTED_VALUES")
+        assert ph_init.CONF_REPORT_UNSUPPORTED_VALUES == "report_unsupported_values"
+
     @patch("esphome.components.uart")
     @patch("esphome.codegen")
     def test_config_schema_structure(self, mock_cg, mock_uart):

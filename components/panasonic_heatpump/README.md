@@ -78,6 +78,7 @@ panasonic_heatpump:
   uart_id: uart_heatpump
   uart_client_id: uart_cz_taw1
   log_uart_msg: true
+  report_unsupported_values: false
   update_interval: 5s
   uart_client_timeout: 10s
   request_send_interval: 1500ms
@@ -145,12 +146,15 @@ Thanks to [oxyde42](https://github.com/oxyde42) there is also an exmaple yaml co
 * **uart_id** (Optional, [ID](https://esphome.io/guides/configuration-types/#id)): Manually specify the UART ID of the Heatpump. Required if multiple UART buses are defined.
 * **uart_client_id** (*Optional*, [ID](https://esphome.io/guides/configuration-types/#id)): Manually specify the UART ID of an additonal UART client like the Panasonic CZ-TAW1. If this ID is not set then your ESP controller will send the polling request messages.
 * **log_uart_msg** (*Optional*, boolean): Shows the raw UART messages in the logs, if set to `true`. The messages will be written to the log level `INFO`. Defaults to false.
+* **report_unsupported_values** (*Optional*, boolean): Publish the raw out-of-range value for numeric sensors whose field is not provided by the heat pump (for example `-128 °C`, `-78 °C`, `-4.0 K` or `-1`) instead of an unknown state. This option only affects numeric sensors. Text sensors always report `unknown` instead of `UNDEFINED`; binary sensors cannot distinguish an unset field from `false`. Defaults to `false`.
 * **uart_client_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Maximum idle time for the `uart_client_id` connection. If no request is sent from the UART client for this duration, the component will send a POLLING request to the heatpump. This will (hopefully) prevent the heatpump from becoming unresponsive. This feature can also be disabled by setting this option to `100ms` or lower. Defaults to `10s`.
 * **request_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Minimum delay between UART requests. This can be increased for devices that need a larger gap between queued commands. Defaults to `250ms`.
 
 ### Model support
 
-Not every TOP or SET is available on every heat pump model. A field that the heat pump does not provide reads `0` and is still passed through the normal formula, so it can show an impossible value such as `-128 °C`, `-4.0 K`, `-0.1 kW`, `-5 min` or `UNDEFINED`. Those values are not measurement errors; the model simply does not report that field.
+Not every TOP or SET is available on every heat pump model. A field that the heat pump does not provide reads `0` (or `0x32` for the optional zone, buffer, solar and pool water sensors) and is still passed through the normal formula, so it can show an impossible value such as `-128 °C`, `-78 °C`, `-4.0 K`, `-0.1 kW` or `-5 min`. Those values are not measurement errors; the model simply does not report that field.
+
+By default (`report_unsupported_values: false`), numeric sensors detect these out-of-range values and publish an unknown state instead, so Home Assistant shows the entity as unknown rather than a plausible-looking number. Set `report_unsupported_values: true` to publish the raw out-of-range values. Text sensors always publish `unknown` instead of `UNDEFINED`, independent of this option. Binary sensors cannot distinguish an unset field from `false` and keep reporting `false`.
 
 The per-model support matrix for every TOP and SET is maintained in the **[Heishamon Decode](https://docs.google.com/spreadsheets/d/1IpGPg_Z_M5kcAj3TD48ABNItpEJu0iUv2wz5jdXhKX8/edit)** spreadsheet (sheets `TOP`, `SET`, `XTOP`, `OTOP`, `OSET` and `Models`). Check it for your model before enabling an entity.
 
