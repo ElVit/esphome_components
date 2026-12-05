@@ -37,6 +37,11 @@ ICON_PUMP = "mdi:pump"
 ICON_VALVE = "mdi:pipe-valve"
 ICON_DUTY = "mdi:speedometer"
 ICON_GAUGE = "mdi:gauge"
+ICON_ZONE_CONFIG = "mdi:tune-variant"
+ICON_RADIATOR = "mdi:radiator"
+ICON_SG_READY_HEAT = "mdi:fire"
+ICON_SG_READY_DHW = "mdi:water-boiler"
+ICON_HEAT_PUMP = "mdi:heat-pump"
 
 CONF_TOP1 = "top1"  # Pump Flow
 CONF_TOP5 = "top5"  # Main Inlet Temp
@@ -995,11 +1000,13 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_TOP146): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
+            icon=ICON_ZONE_CONFIG,
         ),
         cv.Optional(CONF_TOP147): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement="kW",
+            icon=ICON_RADIATOR,
         ),
         cv.Optional(CONF_TOP152): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
@@ -1019,21 +1026,25 @@ CONFIG_SCHEMA = cv.Schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement=UNIT_PERCENT,
+            icon=ICON_SG_READY_HEAT,
         ),
         cv.Optional(CONF_TOP155): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement=UNIT_PERCENT,
+            icon=ICON_SG_READY_DHW,
         ),
         cv.Optional(CONF_TOP156): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement=UNIT_PERCENT,
+            icon=ICON_SG_READY_HEAT,
         ),
         cv.Optional(CONF_TOP157): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement=UNIT_PERCENT,
+            icon=ICON_SG_READY_DHW,
         ),
         cv.Optional(CONF_TOP158): sensor.sensor_schema(
             PanasonicHeatpumpSensor,
@@ -1200,6 +1211,7 @@ CONFIG_SCHEMA = cv.Schema(
             PanasonicHeatpumpSensor,
             accuracy_decimals=0,
             unit_of_measurement=UNIT_KILOWATT,
+            icon=ICON_HEAT_PUMP,
         ),
         cv.Optional(CONF_XTOP0): sensor.sensor_schema(
             PanasonicHeatpumpSensor,

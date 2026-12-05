@@ -2,6 +2,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import binary_sensor
 from esphome.const import (
+    DEVICE_CLASS_PROBLEM,
     DEVICE_CLASS_RUNNING,
 )
 from .. import (
@@ -9,6 +10,25 @@ from .. import (
     PanasonicHeatpumpComponent,
     panasonic_heatpump_ns,
 )
+
+ICON_BUFFER = "mdi:barrel"
+ICON_DHW = "mdi:water-boiler"
+ICON_THERMOMETER_LINES = "mdi:thermometer-lines"
+ICON_EXPANSION_CARD = "mdi:expansion-card"
+ICON_EXTERNAL_CONTROL = "mdi:cog-transfer"
+ICON_HEAT_COOL = "mdi:sun-snowflake-variant"
+ICON_COMPRESSOR = "mdi:engine"
+ICON_BIVALENT = "mdi:vector-combine"
+ICON_FIRE = "mdi:fire-circle"
+ICON_SG_READY = "mdi:flash"
+ICON_DEMAND = "mdi:meter-electric"
+ICON_DEFROST = "mdi:snowflake-melt"
+ICON_SWITCH = "mdi:electric-switch"
+ICON_TOGGLE = "mdi:toggle-switch"
+ICON_RADIATOR = "mdi:radiator"
+ICON_COOLING = "mdi:snowflake"
+ICON_GAUGE = "mdi:gauge"
+ICON_COUNTER = "mdi:counter"
 
 CONF_UART_CLIENT_TIMED_OUT = "uart_client_timed_out"
 CONF_TOP0 = "top0"  # Heatpump State
@@ -144,12 +164,15 @@ CONFIG_SCHEMA = cv.Schema(
         ),
         cv.Optional(CONF_TOP99): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_BUFFER,
         ),
         cv.Optional(CONF_TOP100): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_DHW,
         ),
         cv.Optional(CONF_TOP108): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_THERMOMETER_LINES,
         ),
         cv.Optional(CONF_TOP109): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
@@ -157,81 +180,107 @@ CONFIG_SCHEMA = cv.Schema(
         ),
         cv.Optional(CONF_TOP110): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_EXPANSION_CARD,
         ),
         cv.Optional(CONF_TOP119): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_EXTERNAL_CONTROL,
         ),
         cv.Optional(CONF_TOP120): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_HEAT_COOL,
         ),
         cv.Optional(CONF_TOP121): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_PROBLEM,
         ),
         cv.Optional(CONF_TOP122): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_COMPRESSOR,
         ),
         cv.Optional(CONF_TOP123): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP124): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP129): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_BIVALENT,
         ),
         cv.Optional(CONF_TOP132): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_FIRE,
         ),
         cv.Optional(CONF_TOP133): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_DHW,
         ),
         cv.Optional(CONF_TOP144): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP149): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_SG_READY,
         ),
         cv.Optional(CONF_TOP150): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_DEMAND,
         ),
         cv.Optional(CONF_TOP151): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_DEFROST,
         ),
         cv.Optional(CONF_TOP160): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP161): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP163): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_SWITCH,
         ),
         cv.Optional(CONF_TOP164): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_TOGGLE,
         ),
         cv.Optional(CONF_TOP165): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP166): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP167): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_RADIATOR,
         ),
         cv.Optional(CONF_TOP168): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_COOLING,
         ),
         cv.Optional(CONF_TOP170): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_GAUGE,
         ),
         cv.Optional(CONF_TOP179): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_COUNTER,
         ),
         cv.Optional(CONF_TOP181): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            device_class=DEVICE_CLASS_RUNNING,
         ),
         cv.Optional(CONF_TOP194): binary_sensor.binary_sensor_schema(
             PanasonicHeatpumpBinarySensor,
+            icon=ICON_DEFROST,
         ),
     }
 ).extend(cv.COMPONENT_SCHEMA)
