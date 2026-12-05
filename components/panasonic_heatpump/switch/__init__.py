@@ -20,7 +20,10 @@ CONF_SET31 = "set31"  # Set External Error
 CONF_SET32 = "set32"  # Set External Compressor Control
 CONF_SET33 = "set33"  # Set External Heat Cool Control
 CONF_SET34 = "set34"  # Set Bivalent Control
-CONF_ERROR = "error_reset"  # Error Reset (Restart Heatpump)
+CONF_SET47 = "set47"  # Set Force Heater
+CONF_SET48 = "set48"  # Set Reset
+CONF_SET55 = "set55"  # Set Quiet Mode Schedule
+CONF_ERROR = "error_reset"  # Deprecated alias for set48
 
 TYPES = [
     CONF_SET1,
@@ -36,14 +39,16 @@ TYPES = [
     CONF_SET32,
     CONF_SET33,
     CONF_SET34,
-    CONF_ERROR,
+    CONF_SET47,
+    CONF_SET48,
+    CONF_SET55,
 ]
 
 PanasonicHeatpumpSwitch = panasonic_heatpump_ns.class_(
     "PanasonicHeatpumpSwitch", switch.Switch, cg.Component
 )
 
-CONFIG_SCHEMA = cv.Schema(
+_SWITCH_SCHEMA = cv.Schema(
     {
         cv.GenerateID(CONF_PANASONIC_HEATPUMP_ID): cv.use_id(
             PanasonicHeatpumpComponent
@@ -87,11 +92,27 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_SET34): switch.switch_schema(
             PanasonicHeatpumpSwitch,
         ),
-        cv.Optional(CONF_ERROR): switch.switch_schema(
+        cv.Optional(CONF_SET47): switch.switch_schema(
+            PanasonicHeatpumpSwitch,
+        ),
+        cv.Optional(CONF_SET48): switch.switch_schema(
+            PanasonicHeatpumpSwitch,
+        ),
+        cv.Optional(CONF_SET55): switch.switch_schema(
             PanasonicHeatpumpSwitch,
         ),
     }
 ).extend(cv.COMPONENT_SCHEMA)
+
+CONFIG_SCHEMA = cv.All(
+    cv.rename_key(
+        CONF_ERROR,
+        CONF_SET48,
+        removed_in="0.1.0",
+        component="panasonic_heatpump",
+    ),
+    _SWITCH_SCHEMA,
+)
 
 
 async def to_code(config):

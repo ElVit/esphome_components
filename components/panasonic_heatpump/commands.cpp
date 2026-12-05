@@ -70,6 +70,10 @@ uint8_t PanasonicCommand::setPlus128(int input) {
   return input + 128;
 }
 
+uint8_t PanasonicCommand::setDiv30Plus1(int input) {
+  return input / 30 + 1;
+}
+
 uint8_t PanasonicCommand::setOperationMode(int input) {
   switch (input) {
   case 0:

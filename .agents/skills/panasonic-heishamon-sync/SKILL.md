@@ -158,6 +158,8 @@ The `Heishamon Decode` spreadsheet mirrors the protocol tables for humans. Whene
 - Set `Date!B1` to the sync date and re-read the appended rows to verify.
 - Show the planned rows to the user before writing, exactly like code changes.
 
+> **Elicitation limitation:** Google's hosted Sheets MCP server requires interactive form elicitation for every write. OpenCode does not implement `elicitation/create` (checked on v2.3.0), so `update_values`/`append_values`/`update_spreadsheet` fail with "This action requires user confirmation, which this client does not support". Reads work. Workarounds: run the write from a client with elicitation support, use a bound Apps Script, or call the Sheets REST API directly with the OAuth token (`values:batchUpdate` and `values:append` are POST, which BusyBox `wget` supports).
+
 ## Step 7: Verify
 
 ```bash
@@ -173,8 +175,8 @@ Update this table in the same change that completes a sync.
 
 | Component state | Upstream baseline | Date | Notes |
 |---|---|---|---|
-| TOP0-TOP169, XTOP0-5, SET1-48 plus SET51/52 keys | `98216889` | 2026-11-08 | SET keys aligned to HeishaMon numbering on 2026-12-03 |
+| TOP0-TOP198, XTOP0-5, SET1-SET55 | `6f1ce61b` | 2026-11-12 | TOP170-198 and SET47-55 added on 2026-12-05; SET keys aligned to HeishaMon numbering on 2026-12-03 |
 
-Known gaps against the current upstream state: TOP170-TOP198, OPT0-OPT6, SET47 (`SetForceHeater`), SET48 (`SetReset`), SET49-SET50, SET53-SET55.
+Known gaps against the current upstream state: OPT0-OPT6 (optional PCB emulation).
 
 The `Heishamon Decode` Google Sheet is part of the same baseline: its current IDs and the per-sheet column layout live in [`reference/google-sheet.md`](reference/google-sheet.md). Update the "Current sheet state" section there after a sheet sync.

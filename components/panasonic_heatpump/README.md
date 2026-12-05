@@ -148,6 +148,31 @@ Thanks to [oxyde42](https://github.com/oxyde42) there is also an exmaple yaml co
 * **uart_client_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Maximum idle time for the `uart_client_id` connection. If no request is sent from the UART client for this duration, the component will send a POLLING request to the heatpump. This will (hopefully) prevent the heatpump from becoming unresponsive. This feature can also be disabled by setting this option to `100ms` or lower. Defaults to `10s`.
 * **request_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Minimum delay between UART requests. This can be increased for devices that need a larger gap between queued commands. Defaults to `250ms`.
 
+### Model support
+
+Not every TOP or SET is available on every heat pump model. A field that the heat pump does not provide reads `0` and is still passed through the normal formula, so it can show an impossible value such as `-128 °C`, `-4.0 K`, `-0.1 kW`, `-5 min` or `UNDEFINED`. Those values are not measurement errors; the model simply does not report that field.
+
+The per-model support matrix for every TOP and SET is maintained in the **[Heishamon Decode](https://docs.google.com/spreadsheets/d/1IpGPg_Z_M5kcAj3TD48ABNItpEJu0iUv2wz5jdXhKX8/edit)** spreadsheet (sheets `TOP`, `SET`, `XTOP`, `OTOP`, `OSET` and `Models`). Check it for your model before enabling an entity.
+
+Known constraints from the HeishaMon documentation:
+
+| Entity | Constraint |
+|---|---|
+| `top96`, `top97`, `top98`, `set21`, `set22`, `set23` | J series only |
+| `top106`, `set42` | J series only |
+| `top115`, `top116`, `top117` | K/L series |
+| `top143`, `set43` | K/L series All-In-One only |
+| `top145` | J series |
+| `top151` | K/L series |
+| `top170`-`top196` | tested on M series only; on K and J series several of these fields report `0x00` |
+| `top197`, `top198` | verified on H/J/K/L series |
+| `set47` | hardware-tested on J series |
+| `set48` | verified on an Aquarea unit (fault-code reset) |
+| `set49`, `set50` | L series, experimental |
+| `set51`-`set55` | documented, not hardware-tested |
+
+In addition, some topics only carry meaningful values when the related function is installed or enabled, for example the optional PCB (`top110`, `top120`, `top122`), buffer tank, DHW tank, SG Ready, bivalent control and the extra pump.
+
 ### Sensors
 
 All sensors are optional and all options from [sensor component](https://esphome.io/components/sensor/) can be applied.  
@@ -370,6 +395,48 @@ sensor:
       name: "DHW Heatup Max Time"
     top169:
       name: "Heat Request Temp With Buffer"
+    top171:
+      name: "Heating On Outdoor Temp"
+    top172:
+      name: "Heating On Delay"
+    top173:
+      name: "DHW Booster Delay"
+    top174:
+      name: "Efficiency Stage1 Time"
+    top175:
+      name: "Efficiency Stage2 Time"
+    top176:
+      name: "Efficiency Stage3 Time"
+    top177:
+      name: "Sensor Offset Remote Th1"
+    top178:
+      name: "Sensor Offset Outdoor"
+    top184:
+      name: "SG Ready 1 DHW Power"
+    top185:
+      name: "SG Ready 1 Heat Power"
+    top186:
+      name: "SG Ready 1 Cool Power"
+    top187:
+      name: "SG Ready 2 DHW Power"
+    top188:
+      name: "SG Ready 2 Heat Power"
+    top189:
+      name: "SG Ready 2 Cool Power"
+    top190:
+      name: "SG Ready Stop Power"
+    top191:
+      name: "SG Ready 1 Cool Capacity"
+    top192:
+      name: "SG Ready 2 Cool Capacity"
+    top193:
+      name: "Sensor Offset Return"
+    top195:
+      name: "Sensor Offset DHW Tank"
+    top196:
+      name: "Sensor Offset Flow"
+    top197:
+      name: "Heat Pump Capacity"
 
     xtop0:
       name: "Heat Power Consumption Extra"
@@ -465,6 +532,14 @@ binary_sensor:
       name: "Backup Heater Enable"
     top168:
       name: "Cooling Enable"
+    top170:
+      name: "Static Pressure"
+    top179:
+      name: "Anti Stick Mode"
+    top181:
+      name: "Bivalent External Pump"
+    top194:
+      name: "Defrost Signal"
 ```
 
 ### Text Sensors
@@ -531,6 +606,14 @@ text_sensor:
       name: "DHW Heater Type"
     top162:
       name: "Heat Cool Switch State"
+    top180:
+      name: "Bivalent Operating Mode"
+    top182:
+      name: "Extra Pump Use"
+    top183:
+      name: "Extra Pump Mode"
+    top198:
+      name: "Heat Pump Type"
 ```
 
 ### Numbers
@@ -611,11 +694,21 @@ number:
       name: "Set Bivalent AP Stop Temp"
     set46:
       name: "Set Heater On Outdoor Temp"
-    set47:
+    set49:
+      name: "Set Sterilization Temp"
+    set50:
+      name: "Set Sterilization Max Time"
+    set51:
       name: "Set Heat To Cool Temp"
-    set48:
+    set52:
       name: "Set Cool To Heat Temp"
+    set53:
+      name: "Set Room Operation Max Time"
+    set54:
+      name: "Set DHW Heatup Max Time"
 ```
+
+> **Note:** `set47` and `set48` previously meant Heat-To-Cool/Cool-To-Heat and are now `set51`/`set52`, matching the HeishaMon numbering. `set47`/`set48` are reused for `Set Force Heater` and `Set Reset` as defined upstream.
 
 ### Switches
 
@@ -651,9 +744,15 @@ switch:
       name: "Set External Heat Cool Control"
     set34:
       name: "Set Bivalent Control"
-    error_reset:
-      name: "Error Reset (Restart Heatpump)"
+    set47:
+      name: "Set Force Heater"
+    set48:
+      name: "Set Reset"
+    set55:
+      name: "Set Quiet Mode Schedule"
 ```
+
+> **Note:** `error_reset` is deprecated; use `set48` (`Set Reset`). The old key is still accepted, logs a deprecation warning, and is mapped to `set48`. It will be removed in 0.1.0.
 
 ### Selects
 
@@ -785,7 +884,7 @@ If the CZ-TAW1 is also connected to the ESP controller you will probably see som
 These are initial request messages.  
 To solve this problem you can try one of the follwing:
 
-* enable the switch `error_reset`
+* enable the switch `set48`
 * turn off and on the power of the heatpump (switching the heatpump off is not enough)
 
 The heatpump will restart and should respond to the requests.
@@ -794,3 +893,5 @@ The heatpump will restart and should respond to the requests.
 
 :heart: A big THANKS to [Egyras](https://github.com/Egyras), [IgorYbema](https://github.com/IgorYbema) and the work done on the repository [HeishaMon](https://github.com/heishamon/HeishaMon) for decoding the panasonic uart protocol and providing information to build hardware based on an ESP Chip.  
 :heart: Thanks to the whole home assistant community for sharing their knowlege and helping me to create this ESPHome component!  
+
+* [Heishamon Decode](https://docs.google.com/spreadsheets/d/1IpGPg_Z_M5kcAj3TD48ABNItpEJu0iUv2wz5jdXhKX8/edit) - per-model TOP/SET support matrix

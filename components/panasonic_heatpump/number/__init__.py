@@ -51,8 +51,12 @@ CONF_SET36 = "set36"  # Set Bivalent Start Temp
 CONF_SET37 = "set37"  # Set Bivalent AP Start Temp
 CONF_SET38 = "set38"  # Set Bivalent AP Stop Temp
 CONF_SET46 = "set46"  # Set Heater On Outdoor Temp
-CONF_SET47 = "set47"  # Set Heat To Cool Temp
-CONF_SET48 = "set48"  # Set Cool To Heat Temp
+CONF_SET49 = "set49"  # Set Sterilization Temp
+CONF_SET50 = "set50"  # Set Sterilization Max Time
+CONF_SET51 = "set51"  # Set Heat To Cool Temp
+CONF_SET52 = "set52"  # Set Cool To Heat Temp
+CONF_SET53 = "set53"  # Set Room Operation Max Time
+CONF_SET54 = "set54"  # Set DHW Heatup Max Time
 
 TYPES = [
     CONF_SET5,
@@ -89,17 +93,21 @@ TYPES = [
     CONF_SET37,
     CONF_SET38,
     CONF_SET46,
-    CONF_SET47,
-    CONF_SET48,
+    CONF_SET49,
+    CONF_SET50,
+    CONF_SET51,
+    CONF_SET52,
+    CONF_SET53,
+    CONF_SET54,
 ]
 
 
-def number_options(min_val, max_val, step) -> cv.Schema:
+def number_options(min_val, max_val, step, max_step=10.0) -> cv.Schema:
     schema = cv.Schema(
         {
             cv.Optional(CONF_MIN_VALUE, default=min_val): cv.float_,
             cv.Optional(CONF_MAX_VALUE, default=max_val): cv.float_,
-            cv.Optional(CONF_STEP, default=step): cv.float_range(min=1.0, max=10.0),
+            cv.Optional(CONF_STEP, default=step): cv.float_range(min=1.0, max=max_step),
             cv.Optional(CONF_MODE, default="BOX"): cv.enum(
                 number.NUMBER_MODES, upper=True
             ),
@@ -268,14 +276,30 @@ CONFIG_SCHEMA = cv.Schema(
             PanasonicHeatpumpNumber,
             unit_of_measurement=UNIT_CELSIUS,
         ).extend(number_options(-15.0, 20.0, 1.0)),
-        cv.Optional(CONF_SET47): number.number_schema(
+        cv.Optional(CONF_SET49): number.number_schema(
+            PanasonicHeatpumpNumber,
+            unit_of_measurement=UNIT_CELSIUS,
+        ).extend(number_options(55.0, 75.0, 1.0)),
+        cv.Optional(CONF_SET50): number.number_schema(
+            PanasonicHeatpumpNumber,
+            unit_of_measurement=UNIT_MINUTE,
+        ).extend(number_options(5.0, 60.0, 5.0)),
+        cv.Optional(CONF_SET51): number.number_schema(
             PanasonicHeatpumpNumber,
             unit_of_measurement=UNIT_CELSIUS,
         ).extend(number_options(11.0, 25.0, 1.0)),
-        cv.Optional(CONF_SET48): number.number_schema(
+        cv.Optional(CONF_SET52): number.number_schema(
             PanasonicHeatpumpNumber,
             unit_of_measurement=UNIT_CELSIUS,
         ).extend(number_options(5.0, 14.0, 1.0)),
+        cv.Optional(CONF_SET53): number.number_schema(
+            PanasonicHeatpumpNumber,
+            unit_of_measurement=UNIT_MINUTE,
+        ).extend(number_options(30.0, 7620.0, 30.0, 100.0)),
+        cv.Optional(CONF_SET54): number.number_schema(
+            PanasonicHeatpumpNumber,
+            unit_of_measurement=UNIT_MINUTE,
+        ).extend(number_options(1.0, 254.0, 1.0)),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 

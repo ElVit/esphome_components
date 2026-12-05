@@ -8,7 +8,7 @@
 #define RESPONSE_MSG_SIZE 203
 #endif
 #ifndef NUMBER_OF_MODELS
-#define NUMBER_OF_MODELS 73
+#define NUMBER_OF_MODELS 91
 #endif
 
 namespace esphome {
@@ -29,6 +29,7 @@ class PanasonicDecode {
   static int getBit5and6Times3(uint8_t input);
   static float getByteMinus1Div2(uint8_t input);
   static float getByteMinus1Div5(uint8_t input);
+  static float getByteMinus1Div10(uint8_t input);
   static float getByteMinus1Div50(uint8_t input);
   static int getByteMinus1Times10(uint8_t input);
   static int getByteMinus1Times30(uint8_t input);
@@ -37,6 +38,10 @@ class PanasonicDecode {
   static float getKgfCm2ToBar(float input);
   static int getHighNibbleMinus1(uint8_t input);
   static int getLowNibbleMinus1(uint8_t input);
+  static int getHighNibbleMinus1Times5(uint8_t input);
+  static int getLowNibbleMinus1Times5(uint8_t input);
+  static float getHighNibbleOffset(uint8_t input);
+  static float getLowNibbleOffset(uint8_t input);
   static int getWordMinus1(const std::vector<uint8_t>& data, uint8_t index);
 
   static int getOperationMode(uint8_t input);
@@ -80,8 +85,12 @@ class PanasonicDecode {
   static const constexpr char* const DHWCapacityMode[] = {"2", "Standard", "Variable"};
   static const constexpr char* const DHWHeaterType[] = {"2", "Internal", "External"};
   static const constexpr char* const HeatCoolSwitch[] = {"2", "Heat", "Cool"};
+  static const constexpr char* const BivalentOperatingMode[] = {"3", "Auto", "SG Ready", "Intelligent"};
+  static const constexpr char* const ExtraPumpUse[] = {"3", "Not Used", "Heating", "DHW"};
+  static const constexpr char* const ExtraPumpMode[] = {"2", "Comfort", "Efficiency"};
+  static const constexpr char* const HeatPumpType[] = {"2", "Standard", "T-CAP"};
   static const constexpr char* const ModelNames[] = {
-      "73",                                  // string representation of number of known models (last model number + 1)
+      "91",                                  // string representation of number of known models (last model number + 1)
       "WH-MDC05H3E5",                        // 0
       "WH-MDC07H3E5",                        // 1
       "IDU:WH-SXC09H3E5, ODU:WH-UX09HE5",    // 2
@@ -155,6 +164,24 @@ class PanasonicDecode {
       "IDU:WH-SQC16H9E8, ODU:WH-UQ16HE8",        // 70
       "IDU:WH-SDC0509L6E5, ODU:WH-WDG09LE5",     // 71
       "IDU:WH-SDC0316M9E8, ODU:WH-WXG09ME8",     // 72
+      "IDU:WH-SXC09H3E5, ODU:WH-UX09HE5",        // 73
+      "WH-MDC05J3E5",                            // 74
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG12ME8",     // 75
+      "IDU:WH-ADC0316M9E8AN2, ODU:WH-WXG12ME8",  // 76
+      "WH-WXG12ME8",                             // 77
+      "IDU:WH-SDC0509L3E5, ODU:WH-WDG09LE5",     // 78
+      "IDU:WH-SXC12K6E5, ODU:WH-UXZ12KE5",       // 79
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG09ME8",     // 80
+      "IDU:WH-ADC0309K3E5, ODU:WH-UDZ07KE5",     // 81
+      "IDU:WH-ADC0309K3E5AN, ODU:WH-UDZ09KE5",   // 82
+      "IDU:WH-ADC0309J3E5C, ODU:WH-UD09JE5-1",   // 83
+      "IDU:WH-SXC09K3E8, ODU:WH-UXZ09KE8",       // 84
+      "IDU:WH-SXC12K9E8, ODU:WH-UXZ12KE8",       // 85
+      "IDU:WH-SDC09K3E8, ODU:WH-UDZ09KE8",       // 86
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG09ME8",     // 87
+      "IDU:WH-ADC0509L3E5AN, ODU:WH-WDG09LE5",   // 88
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG12ME8",     // 89
+      "IDU:WH-ADC0309K3E5, ODU:WH-UDZ09KE5",     // 90
   };
 };
 

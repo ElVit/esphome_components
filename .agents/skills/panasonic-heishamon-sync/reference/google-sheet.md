@@ -172,11 +172,12 @@ Access through the `google-sheets` MCP server (`get_values`, `append_values`, `u
 
 ## Current sheet state (as of 2026-12-05)
 
-- `TOP`: IDs 0-143
-- `SET`: IDs 1-48 plus sub-IDs `16.01`-`16.16` and `RESET`
+- `TOP`: IDs 0-198 (complete)
+- `SET`: IDs 1-55 plus sub-IDs `16.01`-`16.16` and `RESET`; SET47/48 are `Set Force Heater`/`Set Reset`, SET51/52 are `Set Heat To Cool Temp`/`Set Cool To Heat Temp`
 - `XTOP`: 0-5 (complete)
 - `OTOP`: 0-6 (complete)
 - `OSET`: 0-13
-- `Models`: 0-72 (upstream `HeatPumpType.md` has 0-90)
+- `Models`: 0-90 (complete)
+- `Date!B1`: 05.12.2026
 
 Update this section after each sheet sync.

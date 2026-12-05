@@ -114,11 +114,23 @@ void PanasonicHeatpumpNumber::control(float value) {
   case NumberIds::CONF_SET46:
     this->parent_->set_command_byte(PanasonicCommand::setPlus128(value_int), 85);
     break;
-  case NumberIds::CONF_SET47:
+  case NumberIds::CONF_SET49:
+    this->parent_->set_command_byte(PanasonicCommand::setPlus128(value_int), 100);
+    break;
+  case NumberIds::CONF_SET50:
+    this->parent_->set_command_byte(PanasonicCommand::setPlus1(value_int), 101);
+    break;
+  case NumberIds::CONF_SET51:
     this->parent_->set_command_byte(PanasonicCommand::setPlus128(value_int), 95);
     break;
-  case NumberIds::CONF_SET48:
+  case NumberIds::CONF_SET52:
     this->parent_->set_command_byte(PanasonicCommand::setPlus128(value_int), 96);
+    break;
+  case NumberIds::CONF_SET53:
+    this->parent_->set_command_byte(PanasonicCommand::setDiv30Plus1(value_int), 97);
+    break;
+  case NumberIds::CONF_SET54:
+    this->parent_->set_command_byte(PanasonicCommand::setPlus1(value_int), 98);
     break;
   default:
     return;
@@ -308,13 +320,33 @@ void PanasonicHeatpumpNumber::publish_new_state(const std::vector<uint8_t>& data
     if (this->has_state() && this->state == new_state)
       return;
     break;
-  case NumberIds::CONF_SET47:
+  case NumberIds::CONF_SET49:
+    new_state = PanasonicDecode::getByteMinus128(data[100]);
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case NumberIds::CONF_SET50:
+    new_state = PanasonicDecode::getByteMinus1(data[101]);
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case NumberIds::CONF_SET51:
     new_state = PanasonicDecode::getByteMinus128(data[95]);
     if (this->has_state() && this->state == new_state)
       return;
     break;
-  case NumberIds::CONF_SET48:
+  case NumberIds::CONF_SET52:
     new_state = PanasonicDecode::getByteMinus128(data[96]);
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case NumberIds::CONF_SET53:
+    new_state = PanasonicDecode::getByteMinus1Times30(data[97]);
+    if (this->has_state() && this->state == new_state)
+      return;
+    break;
+  case NumberIds::CONF_SET54:
+    new_state = PanasonicDecode::getByteMinus1(data[98]);
     if (this->has_state() && this->state == new_state)
       return;
     break;

@@ -42,8 +42,12 @@ enum NumberIds : uint8_t {
   CONF_SET37,
   CONF_SET38,
   CONF_SET46,
-  CONF_SET47,
-  CONF_SET48,
+  CONF_SET49,
+  CONF_SET50,
+  CONF_SET51,
+  CONF_SET52,
+  CONF_SET53,
+  CONF_SET54,
 };
 
 class PanasonicHeatpumpNumber : public number::Number,
