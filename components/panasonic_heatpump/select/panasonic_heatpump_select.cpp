@@ -155,6 +155,11 @@ void PanasonicHeatpumpSelect::publish_new_state(const std::vector<uint8_t>& data
     return;
   };
 
+  // An unset field decodes to UNDEFINED, which is not a valid select option.
+  // Publishing it would log "Invalid option UNDEFINED" and clear the UI state.
+  if (new_state == "UNDEFINED")
+    return;
+
   this->publish_state(new_state);
 }
 }  // namespace panasonic_heatpump

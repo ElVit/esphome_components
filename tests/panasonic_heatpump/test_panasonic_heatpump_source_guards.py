@@ -25,6 +25,9 @@ SENSOR_CPP_PATH = os.path.join(
 TEXT_SENSOR_CPP_PATH = os.path.join(
     COMPONENT_PATH, "text_sensor", "panasonic_heatpump_text_sensor.cpp"
 )
+SELECT_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "select", "panasonic_heatpump_select.cpp"
+)
 
 SETTERS = [
     "set_command_high_nibble",
@@ -158,3 +161,14 @@ def test_text_sensor_maps_undefined_to_unknown():
     assert "get_report_unsupported_values()" not in body
     assert 'new_state == "UNDEFINED"' in body
     assert 'publish_state("unknown")' in body
+
+
+def test_select_skips_undefined_option():
+    """Selects must not publish UNDEFINED as an option."""
+    cpp = _read_file(SELECT_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpSelect::publish_new_state(")
+    )
+
+    assert 'new_state == "UNDEFINED"' in body
+    assert "publish_state(new_state)" in body
