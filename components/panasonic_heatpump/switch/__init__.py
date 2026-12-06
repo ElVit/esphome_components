@@ -104,13 +104,19 @@ _SWITCH_SCHEMA = cv.Schema(
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
-CONFIG_SCHEMA = cv.All(
-    cv.rename_key(
+try:
+    _RENAME_ERROR_RESET = cv.rename_key(
         CONF_ERROR,
         CONF_SET48,
         removed_in="0.1.0",
         component="panasonic_heatpump",
-    ),
+    )
+except TypeError:
+    # Older ESPHome versions do not support the removed_in/component arguments.
+    _RENAME_ERROR_RESET = cv.rename_key(CONF_ERROR, CONF_SET48)
+
+CONFIG_SCHEMA = cv.All(
+    _RENAME_ERROR_RESET,
     _SWITCH_SCHEMA,
 )
 

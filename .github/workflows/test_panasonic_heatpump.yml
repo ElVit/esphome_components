@@ -1,5 +1,8 @@
 name: Test Panasonic Heatpump Component
 
+# ESPHome >= 2026.7 requires Python >= 3.12. Keep the CI Python version
+# current so `pip install --upgrade esphome` resolves to the latest release.
+
 permissions:
   contents: read
 
@@ -69,7 +72,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install linting tools
         run: |
@@ -96,12 +99,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install pytest pytest-cov esphome
+          pip install --upgrade pytest pytest-cov esphome
 
       - name: Run Python unit tests
         run: |
@@ -126,12 +129,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install ESPHome
         run: |
           pip install --upgrade pip
-          pip install esphome
+          pip install --upgrade esphome
 
       - name: Validate minimal config
         run: |
@@ -148,12 +151,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install ESPHome
         run: |
           pip install --upgrade pip
-          pip install esphome
+          pip install --upgrade esphome
 
       - name: Validate full config
         run: |
