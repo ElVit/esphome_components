@@ -22,7 +22,9 @@ Use a lowercase type prefix from this set:
 - `docs` for documentation or skill changes
 - `test` for test-only work
 - `refactor` for behavior-preserving code changes
-- `chore` for maintenance and tooling
+- `bump` for version bumps, maintenance, and tooling
+
+Do not use `chore` as a type prefix.
 
 Use a concise scope such as `panasonic`, `maidesite`, or `ci`, followed by a short description of the outcome. Write the scope and topic in lowercase kebab-case, using ASCII characters.
 

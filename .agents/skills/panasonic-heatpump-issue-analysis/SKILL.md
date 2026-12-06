@@ -15,7 +15,7 @@ Use this skill to analyze GitHub issues for `components/panasonic_heatpump`. It 
 4. For protocol questions, compare with the current upstream HeishaMon sources and protocol docs, especially `ProtocolByteDecrypt.md`, `MQTT-Topics.md`, `decode.h`, `decode.cpp`, and `commands.cpp`. Cite the source file or relevant table in the analysis. Upstream `main` can differ from the protocol/component version used by the reporter; call out that limitation.
 5. Verify packet offsets explicitly. This component indexes the complete response, including its four-byte header. Do not copy upstream offsets without confirming whether they refer to packet indexes, payload indexes, or TOP byte numbers.
 6. Compare decode and encode separately:
-   - Decode: raw byte, bit mask/shift, sentinel adjustment, lookup table size, and output for every possible field code.
+   - Decode: raw byte, bit mask/shift, out-of-range adjustment, lookup table size, and output for every possible field code.
    - Encode: entity option index, encoded value, target command byte, preserved neighboring bits, and checksum path.
    - Confirm round-trip mappings where the protocol supports them; account for reserved or unset codes that are not valid entity options.
 7. When raw logs are supplied, calculate the relevant byte fields from the actual packet and state exactly what the current code would return. Do not infer unsupported model behavior from one packet or from an empty/unset value alone.

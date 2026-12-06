@@ -21,7 +21,9 @@ enum SwitchIds : uint8_t {
   CONF_SET32,
   CONF_SET33,
   CONF_SET34,
-  CONF_ERROR,
+  CONF_SET47,
+  CONF_SET48,
+  CONF_SET55,
 };
 
 class PanasonicHeatpumpSwitch : public switch_::Switch,

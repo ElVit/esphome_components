@@ -12,13 +12,18 @@ import re
 
 import pytest
 
-CPP_PATH = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "..",
-    "components",
-    "panasonic_heatpump",
-    "panasonic_heatpump.cpp",
+COMPONENT_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "..", "components", "panasonic_heatpump"
+)
+CPP_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.cpp")
+SENSOR_HEADER_PATH = os.path.join(
+    COMPONENT_PATH, "sensor", "panasonic_heatpump_sensor.h"
+)
+SENSOR_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "sensor", "panasonic_heatpump_sensor.cpp"
+)
+TEXT_SENSOR_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "text_sensor", "panasonic_heatpump_text_sensor.cpp"
 )
 
 SETTERS = [
@@ -43,6 +48,11 @@ def _function_body(source, setter):
     """Return the body of ``PanasonicHeatpumpComponent::<setter>``."""
     signature = f"void PanasonicHeatpumpComponent::{setter}("
     start = source.index(signature)
+    return _body_after(source, start)
+
+
+def _body_after(source, start):
+    """Return the brace-delimited body that starts at or after ``start``."""
     body_start = source.index("{", start)
 
     depth = 0
@@ -55,7 +65,7 @@ def _function_body(source, setter):
                 body_end = index + 1
                 return source[body_start:body_end]
 
-    raise AssertionError(f"Unterminated function body for {setter}")
+    raise AssertionError(f"Unterminated function body at offset {start}")
 
 
 @pytest.mark.parametrize("setter", SETTERS)
@@ -84,3 +94,67 @@ def test_curve_reads_fixed_indices_only_after_guard():
     for index in (75, 78, 86, 93):
         access = body.find(f"heatpump_default_message_[{index}]")
         assert access == -1 or guard.start() < access
+
+
+SENSOR_ID_PATTERN = re.compile(r"CONF_(?:TOP|XTOP)\d+")
+
+
+def _read_file(path):
+    with open(path, encoding="utf-8") as file:
+        return file.read()
+
+
+def test_sensor_unsupported_detection_covers_every_sensor():
+    """Every sensor ID must have an out-of-range mapping for unsupported fields."""
+    header = _read_file(SENSOR_HEADER_PATH)
+    enum_body = _body_after(header, header.index("enum SensorIds"))
+    declared = set(SENSOR_ID_PATTERN.findall(enum_body))
+
+    cpp = _read_file(SENSOR_CPP_PATH)
+    body = _body_after(cpp, cpp.index("bool PanasonicHeatpumpSensor::is_unsupported_"))
+    handled = set(SENSOR_ID_PATTERN.findall(body))
+
+    assert declared == handled
+
+
+def test_optional_water_sensors_detect_minus_78():
+    """Optional zone/buffer/solar/pool sensors report 0x32 (-78 °C) when absent."""
+    cpp = _read_file(SENSOR_CPP_PATH)
+    body = _body_after(cpp, cpp.index("bool PanasonicHeatpumpSensor::is_unsupported_"))
+
+    start = body.index("case SensorIds::CONF_TOP36:")
+    end = body.index("return is_near(value, -128.0f) || is_near(value, -78.0f);", start)
+    group = body[start:end]
+
+    for sensor_id in (
+        "CONF_TOP36",
+        "CONF_TOP37",
+        "CONF_TOP46",
+        "CONF_TOP47",
+        "CONF_TOP48",
+    ):
+        assert f"SensorIds::{sensor_id}" in group
+
+
+def test_sensor_publish_uses_unsupported_detection():
+    """Sensors must publish an unknown state for unsupported fields."""
+    cpp = _read_file(SENSOR_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpSensor::publish_new_state(")
+    )
+
+    assert "!this->parent_->get_report_unsupported_values()" in body
+    assert "is_unsupported_(new_state)" in body
+    assert "publish_state(NAN)" in body
+
+
+def test_text_sensor_maps_undefined_to_unknown():
+    """Text sensors must always publish ``unknown`` instead of ``UNDEFINED``."""
+    cpp = _read_file(TEXT_SENSOR_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpTextSensor::publish_new_state(")
+    )
+
+    assert "get_report_unsupported_values()" not in body
+    assert 'new_state == "UNDEFINED"' in body
+    assert 'publish_state("unknown")' in body

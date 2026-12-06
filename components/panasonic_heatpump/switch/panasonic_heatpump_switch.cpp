@@ -52,8 +52,14 @@ void PanasonicHeatpumpSwitch::write_state(bool state) {
   case SwitchIds::CONF_SET34:
     this->parent_->set_command_byte(PanasonicCommand::setPlus1(value), 26);
     break;
-  case SwitchIds::CONF_ERROR:
+  case SwitchIds::CONF_SET47:
+    this->parent_->set_command_byte(PanasonicCommand::setPlus1Multiply4(value), 5);
+    break;
+  case SwitchIds::CONF_SET48:
     this->parent_->set_command_byte(value, 8);
+    break;
+  case SwitchIds::CONF_SET55:
+    this->parent_->set_command_byte(PanasonicCommand::setPlus1Multiply64(value), 7);
     break;
   default:
     return;
@@ -133,8 +139,18 @@ void PanasonicHeatpumpSwitch::publish_new_state(const std::vector<uint8_t>& data
     if (this->state == new_state)
       return;
     break;
-  case SwitchIds::CONF_ERROR:
+  case SwitchIds::CONF_SET47:
+    new_state = PanasonicDecode::getBinaryState(PanasonicDecode::getBit5and6(data[5]));
+    if (this->state == new_state)
+      return;
+    break;
+  case SwitchIds::CONF_SET48:
     new_state = PanasonicDecode::getBinaryState(data[8]);
+    if (this->state == new_state)
+      return;
+    break;
+  case SwitchIds::CONF_SET55:
+    new_state = PanasonicDecode::getBinaryState(PanasonicDecode::getBit1and2(data[7]));
     if (this->state == new_state)
       return;
     break;

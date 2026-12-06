@@ -20,6 +20,7 @@ Use this skill when drafting or creating a Git commit in this repository.
 - If a required check cannot be run, disclose that before committing and do not claim the change is validated.
 - Commit only after the applicable check passes.
 - Keep the entire commit message short and concise. Prefer one brief subject line; add a short body only when essential.
+- Do not use `chore` in the subject or body. Choose a descriptive type instead: `feat` for new behavior, `fix` for bug fixes, `bump` for version or dependency updates, `docs`, `test`, or `refactor`.
 - Do not identify the assistant, an AI, or a model as an author or contributor.
 - Never add `Co-authored-by` or similar AI attribution trailers.
 - Do not add generated-by, assisted-by, or other AI-credit lines.

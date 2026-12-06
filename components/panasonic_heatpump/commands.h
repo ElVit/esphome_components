@@ -30,6 +30,7 @@ class PanasonicCommand {
   static uint8_t setPlus1Multiply64(int input);
   static uint8_t setPlus1(int input);
   static uint8_t setPlus128(int input);
+  static uint8_t setDiv30Plus1(int input);
   static uint8_t setOperationMode(int input);
   static uint8_t temp2hex(float temp);
   static uint8_t setByte6(uint8_t byte6, int val, int base, int bit);
