@@ -32,10 +32,10 @@ Referenzimplementierung: [MESWiFi von g3gg0](https://github.com/g3gg0/MESWiFi)
 
 Empfohlen für den ersten Aufbau:
 
-- **LOLIN S2 Mini (ESP32-S2)** mit ESP-IDF, RX auf **GPIO16**.
-  Schaltplan RX/TX mit Jumper-Sperre:
-  [`prototypes/windhager_biowin2/wiring_lolin_s2.svg`](../../prototypes/windhager_biowin2/wiring_lolin_s2.svg)
-  und [`wiring_lolin_s2.md`](../../prototypes/windhager_biowin2/wiring_lolin_s2.md).
+- **LOLIN S2 Mini (ESP32-S2)** mit ESP-IDF, RX auf **GPIO16** (historische
+  Variante). Aktueller Prototyp: XIAO ESP32-C3; Verdrahtung:
+  [`prototypes/windhager_biowin2/wiring-windhager-adm2483.md`](../../prototypes/windhager_biowin2/wiring-windhager-adm2483.md)
+  und [`wiring-windhager-adum1201.md`](../../prototypes/windhager_biowin2/wiring-windhager-adum1201.md).
 - **MAX3485 (3,3 V)** als Empfangs-/Sendestufe.
   Für TX: `DI` an GPIO17, `DE` über Jumper J1 an GPIO18, `RE` an GND.
   **J1 ist standardmäßig offen**; ein 10-kΩ-Pull-down hält den Treiber aus.

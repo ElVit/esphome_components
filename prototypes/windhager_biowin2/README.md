@@ -1,8 +1,8 @@
 # Windhager BIOWIN 2 – LON-Prototyp
 
-Prototyp für einen passiven LON-Sniffer auf Basis eines **LOLIN S2 Mini
-(ESP32-S2)** mit **MAX3485**. RX ist implementiert; TX ist hardwareseitig
-vorbereitet und softwaremäßig gesperrt.
+Passiver LON-Sniffer auf Basis eines **XIAO ESP32-C3** mit **ADM2483 +
+B0505S**. RX ist implementiert; TX ist hardwareseitig vorbereitet und
+softwaremäßig gesperrt.
 
 > **Keine Handbücher in diesem Ordner.** Die ausgewerteten Windhager- und
 > LON-Dokumente sind nicht Teil dieses Repos und werden nicht
@@ -25,94 +25,70 @@ Komponente: [`components/windhager_biowin2/`](../../components/windhager_biowin2
 
 | Menge | Bauteil |
 | --- | --- |
-| 1 | LOLIN S2 Mini (ESP32-S2) |
-| 1 | MAX3485 (3,3 V) |
-| 1 | 100 nF |
-| 1 | 10 kΩ Pull-down auf DE |
+| 1 | Seeed XIAO ESP32-C3 |
+| 1 | ADM2483BRWZ + SOIC-16-auf-DIP-16-Adapter |
+| 1 | B0505S-1W (isolierte 5 V) |
+| 2 | 10 kΩ (DE-Pull-down, PV-Pull-up) |
+| 1 | 330 Ω (B0505S-Vorlast) |
+| 3 | 100 nF (VDD1, 5V_USB, 5V_ISO) |
+| 1 | 10 µF (5V_ISO) |
 | 1 | Jumper J1 (TX EN), Standard offen |
-| 1 | 4-poliger Stecker für X17 |
+| 1 | Stiftleiste J2 (1×6) für den Controller |
+| 1 | Schraubklemme X17 (4-polig) |
 | – | verdrilltes Adernpaar Lon+/Lon− + GND |
-| optional | SM712 TVS, ADM2587E (isoliert) |
 
-## Verdrahtung
+## Aufbau
 
-### Kessel X17 → MAX3485
+- **Schaltplan:** [`wiring-windhager-adm2483.png`](wiring-windhager-adm2483.png)
+- **Cirkit-Projekt:** [`wiring-windhager-adm2483.ckt`](wiring-windhager-adm2483.ckt)
+- **Verdrahtung/Aufbau (Perfboard, XIAO ESP32-C3):**
+  [`wiring-windhager-adm2483.md`](wiring-windhager-adm2483.md)
+- **Alternative Variante:** [`wiring-windhager-adum1201.md`](wiring-windhager-adum1201.md)
+  (2× ADuM1201 + MAX485) – nicht mit ADM2483 kombinieren.
 
-| X17 | Signal | MAX3485 |
+Kurzbelegung des Controllers:
+
+| Signal | XIAO-Pin | GPIO |
 | --- | --- | --- |
-| 1 | +12 V | **nicht anschließen** |
-| 2 | GND | GND (Pin 5) |
-| 3 | Lon+ (Lon A) | A (Pin 6) |
-| 4 | Lon− (Lon B) | B (Pin 7) |
+| RX | D1 | GPIO3 |
+| TX | D2 | GPIO4 |
+| DIR / DE | D3 | GPIO5 |
+| 3V3 | 3V3 | – |
+| GND1 | GND | – |
+| 5V_USB | 5V | – |
 
-Alternativ am UML C1: Klemme 11 = GND, 12 = LON+, 13 = LON−.
-Der Abschlusswiderstand zwischen 12/13 bleibt gesteckt.
-
-### MAX3485 → LOLIN S2 Mini
-
-| MAX3485 | Signal | S2 Mini |
-| --- | --- | --- |
-| VCC (8) | 3,3 V | 3V3 |
-| GND (5) | GND | GND |
-| RO (1) | RX | GPIO16 |
-| DI (4) | TX | GPIO17 |
-| DE (3) | Treiber enable | J1 → GPIO18 |
-| RE (2) | Empfänger enable | GND |
-
-**J1 offen** = DE über 10 kΩ auf GND, Treiber aus. Erst schließen, wenn
+**J1 offen** = DE über 10 kΩ auf GND1, Treiber aus. Erst schließen, wenn
 TX-Software verifiziert ist.
 
-## Isolierte Varianten – grafische Verdrahtung
+## Isolation und Sicherheit
 
-Beide Pläne zeigen jeden Draht. Gleiche Netz-Codes (`G1`, `G2`, `5I`, `3V`,
-`5U`, `RX`, `TX`, `DIR`) sind elektrisch verbunden.
-
-### Variante 1 – ADM2483 + B0505S
-
-Kompakt, Signalisolierung im ADM2483 (2,5 kV), Versorgung isoliert über
-B0505S (1 kV). Kein ADuM1201 nötig.
-
-[![Variante 1](variant1_adm2483_wiring.png)](variant1_adm2483_wiring.svg)
-
-- [SVG](variant1_adm2483_wiring.svg) · [PNG](variant1_adm2483_wiring.png)
-- Details: [`wiring_adm2483.md`](wiring_adm2483.md)
-
-### Variante 2 – 2× ADuM1201 + MAX485 + B0505S + 2N7000
-
-Für die vorhandenen Bauteile. Der 2N7000 invertiert DE; GPIO18 ist
-**active-low** (LOW = senden). J1 offen → VIB high → DE low → Treiber aus.
-
-[![Variante 2](variant2_adum1201_wiring.png)](variant2_adum1201_wiring.svg)
-
-- [SVG](variant2_adum1201_wiring.svg) · [PNG](variant2_adum1201_wiring.png)
-- Details: [`wiring_adum1201.md`](wiring_adum1201.md)
+- **GND1 und GND2 nicht verbinden.** Trennschlitz ≥ 8 mm.
+- ADM2483 und B0505S überbrücken die Barriere; keine Leiterbahn sonst.
+- **X17 +12 V bleibt NC.**
+- **Kein 120 Ω ergänzen** – der Bus ist bereits terminiert.
+- 230 V im Schaltfeld: nur spannungslos arbeiten.
+- Nur lesen, solange TX nicht verifiziert ist.
 
 ## Dateien
 
 | Datei | Inhalt |
 | --- | --- |
-| `wiring_lolin_s2.md` | Ausführliche Verdrahtung, Varianten, Inbetriebnahme |
-| `wiring_adm2483.md` | Verdrahtungsplan ADM2483 + B0505S, Plan B/C |
-| `variant1_adm2483_wiring.svg/.png` | Grafischer Verdrahtungsplan ADM2483 + B0505S |
-| `wiring_adum1201.md` | Verdrahtungsplan 2× ADuM1201 + MAX485 + B0505S + 2N7000 |
-| `variant2_adum1201_wiring.svg/.png` | Grafischer Verdrahtungsplan 2× ADuM1201 + MAX485 |
-| `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp für S2 |
+| `wiring-windhager-adm2483.md` | Verdrahtung/Aufbau ADM2483 (XIAO ESP32-C3) |
+| `wiring-windhager-adm2483.png` | Schaltplan/Aufbau ADM2483 (Cirkit) |
+| `wiring-windhager-adm2483.ckt` | Cirkit-Projekt ADM2483 |
+| `wiring-windhager-adum1201.md` | Alternative: 2× ADuM1201 + MAX485 |
+| `wiring-windhager-adum1201.png` | Schaltplan/Aufbau ADU1201 (Cirkit) |
+| `wiring-windhager-adum1201.ckt` | Cirkit-Projekt ADU1201 |
+| `windhager-biowin2-prototype.yaml` | ESPHome-Prototyp |
 | `nv_referenz.md` | NV-Indizes, SNVT-Typen, Index-Konflikte |
 | `lon_bus_fakten.md` | Busphysik, Anschlüsse, Terminierung, Quellen |
 | `lon_prototype_notes.md` | Busphysik, RMT, Parser, TX-Notizen |
 | `TODO.md` | Projekt-TODO |
 
-## Sicherheit
-
-- Im Schaltfeld liegen 230 V AC. Nur spannungslos arbeiten.
-- X17 +12 V nicht an den ESP32 führen.
-- Keine zusätzliche 120-Ω-Terminierung in der Busmitte.
-- Nur empfangen, solange TX nicht verifiziert ist.
-- Schreiben kann die Heizungsregelung stören.
-
 ## Nächste Schritte
 
-1. S2 flashen, **J1 offen**, Rohframes und CRC-Quote prüfen.
+1. Perfboard aufbauen, **J1 offen**, XIAO flashen, Rohframes und CRC-Quote
+   prüfen.
 2. RMT-Puffer/Timing bei Symbolverlusten oder CRC-Fehlern nachziehen.
 3. NV-Indizes mit dem Servicemenü abgleichen.
 4. TX erst danach: Manchester-Encoder, CSMA, DE-Timing.

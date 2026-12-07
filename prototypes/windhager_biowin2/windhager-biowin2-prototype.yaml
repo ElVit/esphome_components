@@ -1,9 +1,9 @@
-# Prototyp: Windhager BIOWIN 2 LON-Sniffer mit LOLIN S2 Mini.
+# Prototyp: Windhager BIOWIN 2 LON-Sniffer mit XIAO ESP32-C3.
 #
 # RX ist implementiert. TX ist vorbereitet, aber noch nicht implementiert.
 # J1 (TX EN) offen lassen, solange nur gelesen wird.
 #
-# Schaltplan: wiring_lolin_s2.svg
+# Schaltplan: wiring-windhager-adm2483.png
 # Handbücher sind absichtlich nicht Teil dieses Ordners.
 
 esphome:
@@ -11,7 +11,7 @@ esphome:
   friendly_name: Windhager BIOWIN 2 Prototype
 
 esp32:
-  board: lolin_s2_mini
+  board: seeed_xiao_esp32c3
   framework:
     type: esp-idf
 
@@ -36,17 +36,17 @@ external_components:
 windhager_biowin2:
   id: biowin
   rx_pin:
-    number: GPIO16
+    number: GPIO3        # XIAO D1
     mode:
       input: true
       pullup: false
   # TX-Hardware vorbereitet, Senden noch nicht implementiert.
   tx_pin:
-    number: GPIO17
+    number: GPIO4        # XIAO D2
     mode:
       output: true
   dir_pin:
-    number: GPIO18
+    number: GPIO5        # XIAO D3
     mode:
       output: true
   allow_tx: false

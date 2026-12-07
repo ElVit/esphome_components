@@ -5,7 +5,8 @@
 # der LonTalk-Parser sind noch nicht implementiert. Es werden keine Werte
 # empfangen. Es wird nichts auf den Bus gesendet.
 #
-# Schaltplan: prototypes/windhager_biowin2/wiring_lolin_s2.svg
+# Schaltplan (aktuell, XIAO ESP32-C3): prototypes/windhager_biowin2/wiring-windhager-adm2483.md
+# Dieses Beispiel nutzt noch den LOLIN S2 Mini (historisch).
 # RX: MAX3485 RO -> GPIO16. X17 +12V nicht anschließen.
 #
 # Schreiben (später, noch nicht implementiert):
