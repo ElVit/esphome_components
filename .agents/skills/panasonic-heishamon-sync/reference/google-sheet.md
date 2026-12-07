@@ -115,29 +115,34 @@ When inserting a column at the end of a sheet with `insertDimension`, set `inher
 | G | Name |
 | H | Description |
 | I | Only Supported On |
-| J | Function (`set_...` snake_case) |
-| K | States (human readable) |
-| L | Text Options |
-| M | Values (encoding, e.g. `0 -> 1\n1 -> 2`) |
-| N | Min Value |
-| O | Max Value |
-| P | Step |
-| Q | Unit |
-| R | ControlType |
-| S | SensorType |
-| T | empty |
-| U | CodeGen1 (generated) |
-| V | empty |
-| W-Z | PyCode1-4 (generated) |
-| AA | CppCode1 (generated) |
-| AB | YamlCode1 (generated) |
-| AC | empty |
+| J | Icon |
+| K | Function (`set_...` snake_case) |
+| L | States (human readable) |
+| M | Text Options |
+| N | Values (encoding, e.g. `0 -> 1\n1 -> 2`) |
+| O | Min Value |
+| P | Max Value |
+| Q | Step |
+| R | Unit |
+| S | ControlType |
+| T | SensorType |
+| U | empty |
+| V | CodeGen1 (generated) |
+| W | empty |
+| X-AA | PyCode1-4 (generated) |
+| AB | CppCode1 (generated) |
+| AC | YamlCode1 (generated) |
+| AD | empty |
 
 `Only Supported On` is a support-restriction note. An empty cell means the topic/command is available on all models and configurations. A non-empty value means it is only supported on the listed model(s) or with the listed hardware option, for example `Optional PCB`. Fill it only when the protocol documentation or a model report gives an explicit restriction. Known values include `J series`, `K/L series`, `K/L series, All-In-One only`, `L series`, `M series tested only`, `H/J/K/L series verified`, and `Optional PCB`.
 
 Do not repeat support restrictions in `Description`; keep `Description` focused on meaning, value mapping, and units. The restriction belongs only in `Only Supported On`.
 
-Keep byte and bit information in `BytePos1`/`BytePos2`/`BitPos`, not in `Description`. In `SET`, use the `BytePos` and `BitPos` columns for the same purpose.
+In `SET`, column C already holds the linked TOP ID. Do not repeat that TOP ID in `Description`.
+
+Keep byte and bit information in `BytePos1`/`BytePos2`/`BitPos`, not in `Description`. In `SET`, use the `BytePos` and `BitPos` columns for the same purpose. Use the sheet's descending bit-range notation (`5-4`, `7-6`, `1-0`).
+
+`Icon` columns: `TOP!N`, `SET!J`, `XTOP!H`. Use a valid MDI name; prefer the entity's explicit icon from the Python schema, otherwise a category default. Only fill rows that have a TOP/SET/XTOP ID; leave trailing empty rows untouched.
 
 ### `XTOP`
 

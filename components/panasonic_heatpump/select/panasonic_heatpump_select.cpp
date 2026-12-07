@@ -77,17 +77,17 @@ void PanasonicHeatpumpSelect::publish_new_state(const std::vector<uint8_t>& data
   std::string new_state;
   switch (this->id_) {
   case SelectIds::CONF_SET2:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::HolidayState, PanasonicDecode::getBit3and4(data[5]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::HolidayState, PanasonicDecode::getBit5and4(data[5]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET3:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::QuietMode, PanasonicDecode::getBit3and4and5(data[7]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::QuietMode, PanasonicDecode::getBit5and4and3(data[7]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET4:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::PowerfulMode, PanasonicDecode::getBit6and7and8(data[7]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::PowerfulMode, PanasonicDecode::getBit2and1and0(data[7]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
@@ -98,56 +98,56 @@ void PanasonicHeatpumpSelect::publish_new_state(const std::vector<uint8_t>& data
       return;
     break;
   case SelectIds::CONF_SET17:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::ZoneState, PanasonicDecode::getBit1and2(data[6]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::ZoneState, PanasonicDecode::getBit7and6(data[6]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET26:
     new_state =
-        PanasonicDecode::getTextState(PanasonicDecode::ExtPadHeaterType, PanasonicDecode::getBit3and4(data[25]));
+        PanasonicDecode::getTextState(PanasonicDecode::ExtPadHeaterType, PanasonicDecode::getBit5and4(data[25]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET35:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::BivalentMode, PanasonicDecode::getBit5and6(data[26]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::BivalentMode, PanasonicDecode::getBit3and2(data[26]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET39:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::HeatingControl, PanasonicDecode::getBit5and6(data[30]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::HeatingControl, PanasonicDecode::getBit3and2(data[30]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET40:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::SmartDHW, PanasonicDecode::getBit1and2(data[24]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::SmartDHW, PanasonicDecode::getBit7and6(data[24]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET41:
     new_state =
-        PanasonicDecode::getTextState(PanasonicDecode::QuietModePriority, PanasonicDecode::getBit3and4(data[11]));
+        PanasonicDecode::getTextState(PanasonicDecode::QuietModePriority, PanasonicDecode::getBit5and4(data[11]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET42:
     new_state =
-        PanasonicDecode::getTextState(PanasonicDecode::PumpFlowRateMode, PanasonicDecode::getBit3and4(data[29]));
+        PanasonicDecode::getTextState(PanasonicDecode::PumpFlowRateMode, PanasonicDecode::getBit5and4(data[29]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET43:
     new_state =
-        PanasonicDecode::getTextState(PanasonicDecode::DHWSensorSelection, PanasonicDecode::getBit7and8(data[11]));
+        PanasonicDecode::getTextState(PanasonicDecode::DHWSensorSelection, PanasonicDecode::getBit1and0(data[11]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET44:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::BlockedFree, PanasonicDecode::getBit5and6(data[9]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::BlockedFree, PanasonicDecode::getBit3and2(data[9]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;
   case SelectIds::CONF_SET45:
-    new_state = PanasonicDecode::getTextState(PanasonicDecode::BlockedFree, PanasonicDecode::getBit7and8(data[9]));
+    new_state = PanasonicDecode::getTextState(PanasonicDecode::BlockedFree, PanasonicDecode::getBit1and0(data[9]));
     if (this->has_state() && this->current_option() == new_state)
       return;
     break;

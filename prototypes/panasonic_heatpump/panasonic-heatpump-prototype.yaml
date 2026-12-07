@@ -78,10 +78,10 @@ uart:
             UARTDebug::log_hex(direction, bytes, ',');
             if (bytes.size() == 203)
             {
-              id(top0).publish_state(getBoolState(getBit7and8(bytes[4])));
+              id(top0).publish_state(getBoolState(getBit1and0(bytes[4])));
               id(top1).publish_state(getPumpFlow(bytes[169], bytes[170]));
-              id(top2).publish_state(getBoolState(getBit1and2(bytes[4])));
-              id(top3).publish_state(getBoolState(getBit1and2(bytes[7])));
+              id(top2).publish_state(getBoolState(getBit7and6(bytes[4])));
+              id(top3).publish_state(getBoolState(getBit7and6(bytes[7])));
               id(top4).publish_state(getTextState(OpModeDesc, getOpMode(bytes[6])));
               // ...
               // (for more topics see heishamon_decode.xlsx or code-gen-result.md)
