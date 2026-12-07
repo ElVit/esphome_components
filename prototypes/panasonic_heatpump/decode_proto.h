@@ -11,12 +11,12 @@
 #define NUMBER_OF_OPT_TOPICS_PROTO 7
 #define MAX_TOPIC_LEN_PROTO 42
 
-int getBit1(uint8_t input);
-int getBit1and2(uint8_t input);
-int getBit3and4(uint8_t input);
-int getBit5and6(uint8_t input);
-int getBit7and8(uint8_t input);
-int getBit3and4and5(uint8_t input);
+int getBit7(uint8_t input);
+int getBit7and6(uint8_t input);
+int getBit5and4(uint8_t input);
+int getBit3and2(uint8_t input);
+int getBit1and0(uint8_t input);
+int getBit5and4and3(uint8_t input);
 int getLeft5bits(uint8_t input);
 int getRight3bits(uint8_t input);
 int getIntMinus1(uint8_t input);

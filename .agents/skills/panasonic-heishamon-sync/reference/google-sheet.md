@@ -8,6 +8,46 @@ Human-readable mirror of the protocol tables. It is not the source of truth - up
 
 Access through the `google-sheets` MCP server (`get_values`, `append_values`, `update_values`, `update_spreadsheet`). Read-only access is enough to inspect; writing needs the `https://www.googleapis.com/auth/spreadsheets` scope.
 
+## Authorization
+
+The `google-sheets` MCP server uses OAuth. OpenCode v2.3.0 stores only a short-lived access token and does not request `access_type=offline`, so Google returns no refresh token. The token expires after about one hour; the server then reports `requires user authorization`.
+
+When that happens, re-authorize before reading or writing:
+
+```bash
+opencode mcp auth google-sheets
+```
+
+1. Run the command on the machine that runs OpenCode and has browser access.
+2. Open the printed Google URL and sign in with an account that has edit access to the spreadsheet.
+3. Approve the `https://www.googleapis.com/auth/spreadsheets` scope.
+4. The OAuth callback uses `http://127.0.0.1:19876/callback`. If OpenCode runs in a container or on a remote host, the browser may show the callback URL but the page will not load.
+5. **Ask the user to copy the full callback URL from the browser's address bar and send it to you.** It contains `state`, `iss`, `code`, and `scope`.
+6. Deliver that URL from inside the container to the waiting process:
+
+```bash
+python3 - <<'PY'
+import urllib.request
+urllib.request.urlopen("http://127.0.0.1:19876/callback?state=...&code=...&scope=...")
+PY
+```
+
+7. Verify the connection:
+
+```bash
+opencode mcp list
+```
+
+`google-sheets` must show `connected`. If it still shows `requires user authorization`, repeat the flow and check that the callback URL was delivered to the waiting process.
+
+There is currently no stored refresh token, so re-authorization is expected after the access token expires. See [anomalyco/opencode#59820](https://github.com/anomalyco/opencode/issues/59820).
+
+If the MCP write still fails with "This action requires user confirmation", use the Sheets REST API directly with the OAuth access token or a service account; see the elicitation note in [`SKILL.md`](../SKILL.md).
+
+After authorization, the Sheets MCP tools may not appear in the current client/catalog. In that case, use the Sheets REST API directly with the OAuth access token from the OpenCode credential store. Send `Authorization: Bearer <access-token>` to `https://sheets.googleapis.com/v4/spreadsheets/{id}`.
+
+When inserting a column at the end of a sheet with `insertDimension`, set `inheritFromBefore: true`; with `false`, a `startIndex` equal to the grid's column count is rejected with HTTP 400.
+
 ## Sheet mapping
 
 | Finding | Sheet | Upstream source |
@@ -35,17 +75,17 @@ Access through the `google-sheets` MCP server (`get_values`, `append_values`, `u
 | Col | Field |
 |---|---|
 | A | empty |
-| B | TOP ID |
-| C | linked SET ID (control that writes this value) |
-| D | Menu |
-| E | Byte1 |
-| F | Byte2 |
-| G | BitPos |
-| H | Length |
-| I | Conversion1 |
-| J | Conversion2 |
-| K | Name |
-| L | Description |
+| B | Sensor (TOP ID) |
+| C | Control (linked SET ID) |
+| D | BytePos1 |
+| E | BytePos2 |
+| F | BitPos |
+| G | ByteLen |
+| H | Conversion1 |
+| I | Conversion2 |
+| J | Name |
+| K | Description |
+| L | Only Supported On |
 | M | Unit Long (enum name, e.g. `Celsius`, `LitersPerMin`) |
 | N | Icon |
 | O | Device Class |
@@ -60,6 +100,7 @@ Access through the `google-sheets` MCP server (`get_values`, `append_values`, `u
 | Y-AA | PyCode1-3 (generated) |
 | AB-AC | CppCode1-2 (generated) |
 | AD | YamlCode1 (generated) |
+| AE | empty |
 
 ### `SET`
 
@@ -68,26 +109,40 @@ Access through the `google-sheets` MCP server (`get_values`, `append_values`, `u
 | A | empty |
 | B | SET ID (may be `16.01`) |
 | C | linked TOP ID |
-| D | Byte |
-| E | Conversion (e.g. `setPlus1`) |
-| F | Name |
-| G | Description |
-| H | Function (`set_...` snake_case) |
-| I | States (human readable) |
-| J | Text Options |
-| K | Values (encoding, e.g. `0 -> 1\n1 -> 2`) |
-| L | Min Value |
-| M | Max Value |
-| N | Step |
-| O | Unit |
-| P | ControlType |
-| Q | SensorType |
-| R | empty |
-| S | CodeGen1 (generated) |
-| T | empty |
-| U-X | PyCode1-4 (generated) |
-| Y | CppCode1 (generated) |
-| Z | YamlCode1 (generated) |
+| D | BytePos |
+| E | BitPos |
+| F | Conversion (e.g. `setPlus1`) |
+| G | Name |
+| H | Description |
+| I | Only Supported On |
+| J | Icon |
+| K | Function (`set_...` snake_case) |
+| L | States (human readable) |
+| M | Text Options |
+| N | Values (encoding, e.g. `0 -> 1\n1 -> 2`) |
+| O | Min Value |
+| P | Max Value |
+| Q | Step |
+| R | Unit |
+| S | ControlType |
+| T | SensorType |
+| U | empty |
+| V | CodeGen1 (generated) |
+| W | empty |
+| X-AA | PyCode1-4 (generated) |
+| AB | CppCode1 (generated) |
+| AC | YamlCode1 (generated) |
+| AD | empty |
+
+`Only Supported On` is a support-restriction note. An empty cell means the topic/command is available on all models and configurations. A non-empty value means it is only supported on the listed model(s) or with the listed hardware option, for example `Optional PCB`. Fill it only when the protocol documentation or a model report gives an explicit restriction. Known values include `J series`, `K/L series`, `K/L series, All-In-One only`, `L series`, `M series tested only`, `H/J/K/L series verified`, and `Optional PCB`.
+
+Do not repeat support restrictions in `Description`; keep `Description` focused on meaning, value mapping, and units. The restriction belongs only in `Only Supported On`.
+
+In `SET`, column C already holds the linked TOP ID. Do not repeat that TOP ID in `Description`.
+
+Keep byte and bit information in `BytePos1`/`BytePos2`/`BitPos`, not in `Description`. In `SET`, use the `BytePos` and `BitPos` columns for the same purpose. Use the sheet's descending bit-range notation (`5-4`, `7-6`, `1-0`).
+
+`Icon` columns: `TOP!N`, `SET!J`, `XTOP!H`. Use a valid MDI name; prefer the entity's explicit icon from the Python schema, otherwise a category default. Only fill rows that have a TOP/SET/XTOP ID; leave trailing empty rows untouched.
 
 ### `XTOP`
 

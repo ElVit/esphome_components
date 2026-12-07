@@ -678,7 +678,7 @@ void PanasonicHeatpumpSensor::publish_new_state(const std::vector<uint8_t>& data
       return;
     break;
   case SensorIds::CONF_TOP147:
-    new_state = PanasonicDecode::getBit5and6Times3(data[25]);
+    new_state = PanasonicDecode::getBit3and2Times3(data[25]);
     if (this->has_state() && this->get_state() == new_state)
       return;
     break;

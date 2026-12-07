@@ -17,16 +17,16 @@ class PanasonicDecode {
  public:
   PanasonicDecode() = delete;
 
-  static int getBit1(uint8_t input);
-  static int getBit1and2(uint8_t input);
-  static int getBit3and4(uint8_t input);
-  static int getBit5and6(uint8_t input);
-  static int getBit7and8(uint8_t input);
-  static int getBit3and4and5(uint8_t input);
-  static int getBit6and7and8(uint8_t input);
+  static int getBit7(uint8_t input);
+  static int getBit7and6(uint8_t input);
+  static int getBit5and4(uint8_t input);
+  static int getBit3and2(uint8_t input);
+  static int getBit1and0(uint8_t input);
+  static int getBit5and4and3(uint8_t input);
+  static int getBit2and1and0(uint8_t input);
   static int getByteMinus1(uint8_t input);
   static int getByteMinus128(uint8_t input);
-  static int getBit5and6Times3(uint8_t input);
+  static int getBit3and2Times3(uint8_t input);
   static float getByteMinus1Div2(uint8_t input);
   static float getByteMinus1Div5(uint8_t input);
   static float getByteMinus1Div10(uint8_t input);

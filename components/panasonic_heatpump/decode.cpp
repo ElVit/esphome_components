@@ -128,31 +128,31 @@ constexpr const uint8_t KnownModels[NUMBER_OF_MODELS][10] = {
     {0xE2, 0xD5, 0x0D, 0x99, 0x94, 0x02, 0xD6, 0x0F, 0x68, 0x95},  // 90
 };
 
-int PanasonicDecode::getBit1(uint8_t input) {
+int PanasonicDecode::getBit7(uint8_t input) {
   return input >> 7;
 }
 
-int PanasonicDecode::getBit1and2(uint8_t input) {
+int PanasonicDecode::getBit7and6(uint8_t input) {
   return (input >> 6) - 1;
 }
 
-int PanasonicDecode::getBit3and4(uint8_t input) {
+int PanasonicDecode::getBit5and4(uint8_t input) {
   return ((input >> 4) & 0b11) - 1;
 }
 
-int PanasonicDecode::getBit5and6(uint8_t input) {
+int PanasonicDecode::getBit3and2(uint8_t input) {
   return ((input >> 2) & 0b11) - 1;
 }
 
-int PanasonicDecode::getBit7and8(uint8_t input) {
+int PanasonicDecode::getBit1and0(uint8_t input) {
   return (input & 0b11) - 1;
 }
 
-int PanasonicDecode::getBit3and4and5(uint8_t input) {
+int PanasonicDecode::getBit5and4and3(uint8_t input) {
   return ((input >> 3) & 0b111) - 1;
 }
 
-int PanasonicDecode::getBit6and7and8(uint8_t input) {
+int PanasonicDecode::getBit2and1and0(uint8_t input) {
   return (input & 0b111) - 1;
 }
 
@@ -164,7 +164,7 @@ int PanasonicDecode::getByteMinus128(uint8_t input) {
   return (int)input - 128;
 }
 
-int PanasonicDecode::getBit5and6Times3(uint8_t input) {
+int PanasonicDecode::getBit3and2Times3(uint8_t input) {
   int encoded = (input >> 2) & 0b11;
   return encoded == 0 ? -1 : encoded * 3;
 }
