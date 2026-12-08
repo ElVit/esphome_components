@@ -30,7 +30,7 @@
 
 ### Wiring
 
-![wiring_adum1201.png](../../prototypes/panasonic_heatpump/wiring_adum1201.png)
+![wiring_panasonic_adum1201.png](../../prototypes/panasonic_heatpump/wiring_panasonic_adum1201.png)
 
 ### CN-CNT Pinout (from top to bottom)
 
