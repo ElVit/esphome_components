@@ -30,5 +30,6 @@ What becomes easier, what becomes harder, what must follow.
 | [ADR-002](ADR-002-heishamon-topic-numbering.md) | HeishaMon numbering is the protocol source of truth | Accepted |
 | [ADR-003](ADR-003-shared-entity-base-class.md) | Shared entity base class with publish-by-ID | Accepted |
 | [ADR-004](ADR-004-markdown-project-memory.md) | Project memory as Git-tracked Markdown | Accepted |
+| [ADR-005](ADR-005-report-unknown-fields.md) | Report unavailable model fields as unknown | Accepted |
 
-Number new files consecutively: `ADR-005-short-title.md`.
+Number new files consecutively: `ADR-006-short-title.md`.

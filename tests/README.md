@@ -1,87 +1,38 @@
-# ESPHome Components Tests
+# Tests
 
-This directory contains tests for all custom ESPHome components in this repository.
+Test commands, setup and the CI matrix are documented in
+**[docs/development/testing.md](../docs/development/testing.md)** — that file is
+the single source of truth. Do not duplicate commands here or in the
+per-component READMEs; link instead.
 
-## Directory Structure
+## Directory structure
 
-```
+```text
 tests/
-├── requirements.txt                                  # Common Python dependencies for all tests
-├── panasonic_heatpump/                              # Tests for panasonic_heatpump component
-│   ├── README.md
-│   ├── test_panasonic_heatpump_unit.py              # Unit tests
-│   ├── test_panasonic_heatpump_integration.py       # Integration tests
-│   ├── test_panasonic_heatpump_esp32s2.yaml         # ESP32-S2 test config
-│   ├── test_panasonic_heatpump_esp32c3.yaml         # ESP32-C3 test config
-│   ├── test_panasonic_heatpump_cztaw1.yaml          # CZ-TAW1 test config
-│   ├── test_panasonic_heatpump_mini.yaml            # Minimal ESP32 test config
-│   └── test_panasonic_heatpump_full.yaml            # Full ESP32 test config
-└── [other_component]/                               # Tests for other components (future)
+├── requirements.txt                                  # common Python dependencies
+├── panasonic_heatpump/                               # heat pump suite
+│   ├── README.md                                     # fixtures of this suite
+│   ├── test_panasonic_heatpump_unit.py               # schema, metadata, codegen
+│   ├── test_panasonic_heatpump_integration.py        # esphome config checks
+│   ├── test_panasonic_heatpump_source_guards.py      # C++ source regressions
+│   ├── test_panasonic_heatpump_esp32s2.yaml          # board configs
+│   ├── test_panasonic_heatpump_esp32c3.yaml
+│   ├── test_panasonic_heatpump_cztaw1.yaml           # CZ-TAW1 proxy config
+│   ├── test_panasonic_heatpump_mini.yaml             # minimal config
+│   └── test_panasonic_heatpump_full.yaml             # all entities
+└── maidesite_desk/                                   # same pattern
 ```
 
-## Running Tests
+## What belongs where
 
-### Install Dependencies
-```bash
-pip install -r tests/requirements.txt
-```
+| File | Holds |
+| --- | --- |
+| `docs/development/testing.md` | commands, setup, CI matrix, how to add a suite |
+| `tests/README.md` (this file) | directory layout of `tests/` |
+| `tests/<component>/README.md` | fixture intent of one suite, links to the guide |
+| `docs/development/conventions.md` §8 | which changes require which test |
 
-### Run All Tests
-```bash
-pytest tests/ -v
-```
-
-### Run Tests for Specific Component
-```bash
-# Panasonic Heatpump
-pytest tests/panasonic_heatpump/ -v
-
-# Other components (when added)
-pytest tests/[component_name]/ -v
-```
-
-### Run with Coverage
-```bash
-pytest tests/ -v --cov=components --cov-report=html
-```
-
-## Adding Tests for New Components
-
-When adding a new component, create a subdirectory under `tests/` with the same name as your component:
-
-1. Create directory: `tests/[component_name]/`
-2. Add test files:
-   - `test_[component_name].yaml` - ESPHome configuration for testing
-   - `test_[component_name]_unit.py` - Python unit tests
-   - `test_[component_name]_integration.py` - Integration tests
-   - `README.md` - Component-specific test documentation
-3. Create GitHub Actions workflow: `.github/workflows/test_[component_name].yml`
-
-## Test Types
-
-### Unit Tests
-- Test Python configuration validation
-- Test component metadata
-- Test schema structure
-- Fast execution, no compilation required
-
-### Integration Tests
-- Test ESPHome configuration validation
-- Test actual firmware compilation
-- Test various configuration scenarios
-- Slower execution, requires ESPHome
-
-## Configuration
-
-Test configuration is managed in `pytest.ini` at the repository root.
-
-## GitHub Actions
-
-Each component should have its own GitHub Actions workflow in `.github/workflows/` that:
-- Validates ESPHome configurations
-- Compiles test firmware
-- Runs Python unit tests
-- Checks code formatting
-- Reports coverage
-
-See `panasonic_heatpump` for a complete example.
+Coverage configuration lives in `pytest.ini` at the repository root. Known
+issue: `source` is fixed to `components/panasonic_heatpump`, so a desk run
+measures the wrong component (review B33 in
+`docs/analysis/2026-12-repo-review.md`).

@@ -28,6 +28,10 @@ external_components:
 - Supporting every microcontroller. See `docs/decisions/ADR-001`.
 - Reimplementing HeishaMon's MQTT bridge. This project maps the same protocol to
   ESPHome entities instead.
+- Cumulative energy (kWh) metering. The protocol only exposes instantaneous
+  power, and those values are estimates without an internal power meter.
+- Maintaining HeishaMon hardware or board YAML. This is a software component;
+  board wiring and third-party board files are out of scope.
 
 ## Components
 
@@ -37,6 +41,25 @@ external_components:
 | `maidesite_desk` | Maidesite desk UART, 9600 baud | ESP32/ESP8266, ESP-IDF and Arduino | Height sensors, movement buttons, memory positions, height numbers |
 
 Detailed per-component structure: `docs/architecture/components.md`.
+Wire format and byte offsets: `docs/architecture/protocol.md`.
+
+Per-model field availability is documented in
+`components/panasonic_heatpump/README.md` and the Heishamon Decode spreadsheet.
+The component exposes entities for all documented topics; fields a model does
+not provide report unknown rather than a plausible-looking value.
+
+## Documentation structure
+
+| Layer | Files | Purpose |
+| --- | --- | --- |
+| Context | `AGENTS.md`, `PROJECT.md`, `STATE.md` | working rules, stable facts, current focus |
+| Procedure | `.agents/skills/`, `.opencode/commands/` | how to perform recurring tasks |
+| Reference | `docs/` (`architecture/`, `development/`, `decisions/`, `triage/`, `analysis/`) | detail, looked up on demand |
+
+Rules of thumb: one source of truth per fact, links instead of copies, `STATE.md`
+holds pointers. See the documentation map in `AGENTS.md` and the full table in
+`docs/development/conventions.md` §9. Past repository reviews live in
+`docs/analysis/` and are never edited retroactively.
 
 ## Architecture in one paragraph
 
@@ -62,6 +85,7 @@ Full list and version policy: `docs/architecture/dependencies.md`.
 | `ADR-002` | HeishaMon TOP/SET numbering is the protocol source of truth |
 | `ADR-003` | One shared entity base class decodes per ID and publishes per platform |
 | `ADR-004` | Project memory lives in Git-tracked Markdown, not in an external service |
+| `ADR-005` | Fields a model does not provide are reported as unknown, entities stay stable |
 
 ## Quality gates
 

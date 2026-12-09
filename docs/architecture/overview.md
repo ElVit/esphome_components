@@ -73,8 +73,8 @@ Key points:
 ```text
 UART RX/TX (9600 8N1)
   → MaidesiteDeskComponent::loop()              maidesite_desk.cpp
-  → framed request/response handling (payload length byte)
-  → decode_response(): height, limits, memory positions, unit
+  → byte scanner: 0xF2 0xF2 [command] [param_count] [params] [checksum] 0x7E
+  → decode_response(): height, limits, memory positions
   → sensor/button/number adapters
 ```
 
@@ -83,6 +83,11 @@ The desk protocol is request/response: `request_physical_limits()`,
 the response is parsed and published. Buttons trigger `step_up()`, `step_down()`,
 `stop()`, `goto_*()`, `save_mem_position()`. Unlike the heat pump component,
 this one is a plain `Component` and is safe on ESP8266/Arduino.
+
+Known gaps of this parser (review findings B21-B28 in
+`docs/analysis/2026-12-repo-review.md`): `param_count` and the checksum are not
+verified, `decode_response` never checks the frame length, and the loop blocks
+with `delay()`. The `unit` sensor/button are declared but never publish.
 
 ## Cross-cutting concerns
 
@@ -99,6 +104,8 @@ this one is a plain `Component` and is safe on ESP8266/Arduino.
 ## Related documents
 
 - `docs/architecture/components.md` — per-component detail
+- `docs/architecture/protocol.md` — the 203-byte frame, offsets, checksum
 - `docs/architecture/dependencies.md` — runtime and tooling dependencies
+- `docs/development/conventions.md` — invariants that guard this design
 - `docs/decisions/` — why the architecture looks like this
 - `docs/development/testing.md`, `docs/development/debugging.md`

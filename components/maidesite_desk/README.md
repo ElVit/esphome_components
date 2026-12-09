@@ -90,8 +90,8 @@ button:
 
 ### Examples
 
-* basic, sufficient for most people: [example_basic.yaml](example_basic.yaml)
-* full with all features in use: [example_full.yaml](example_full.yaml)
+* basic, sufficient for most people: [example_maidsite_desk.yaml](../../example_maidsite_desk.yaml)
+* all entities used: `tests/maidesite_desk/test_maidesite_desk_full.yaml`
 
 ### Features
 

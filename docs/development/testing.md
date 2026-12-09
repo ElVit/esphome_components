@@ -1,5 +1,9 @@
 # Testing
 
+**This file is the single source of truth for test commands and the CI matrix.**
+`tests/README.md` holds only the directory layout, and the per-component
+READMEs describe their fixtures; both link here instead of repeating commands.
+
 ## Setup
 
 ```bash

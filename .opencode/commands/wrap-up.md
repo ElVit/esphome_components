@@ -18,9 +18,10 @@ Close out the current task. Do not commit, stage, amend, or push anything.
 4. If the task made a decision that future work must respect, add
    `docs/decisions/ADR-XXX-short-title.md` using the format in
    `docs/decisions/README.md` and add it to the index.
-5. Update `PROJECT.md`, `docs/architecture/*`, or `docs/development/*` only if
-   structure, dependencies, or procedures actually changed. Do not duplicate
-   knowledge between files; link instead.
+5. Update `PROJECT.md`, `docs/architecture/*`, `docs/development/*`, or
+   `docs/triage/issues.md` only if structure, dependencies, procedures, or the
+   understanding of an issue actually changed. Do not duplicate knowledge
+   between files; link instead.
 6. Finish with a report: what changed, checks and their results, `git status`,
    remaining open items, and any follow-up the user may want.
 

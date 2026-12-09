@@ -7,9 +7,10 @@ Start this session by loading the project memory. Do not change files.
 1. Read `STATE.md` and `PROJECT.md` in full.
 2. Inspect the working tree read-only: `git status --short` and
    `git log --oneline -5`.
-3. If a topic was given, open only the architecture or decision documents that
-   it actually needs: `docs/architecture/overview.md`,
-   `docs/architecture/components.md`, and the matching ADRs.
+3. If a topic was given, follow the documentation map in `AGENTS.md` and open
+   only the reference documents it actually needs (for example
+   `docs/architecture/overview.md`, `docs/architecture/protocol.md`,
+   `docs/development/conventions.md`, the matching ADRs).
 4. Reply with a short briefing:
    - what this project is, in two sentences
    - current focus and open tasks from `STATE.md`
