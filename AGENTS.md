@@ -100,6 +100,9 @@ report which commands ran and which were skipped.
 
 - Follow `.agents/skills/git-commit-messages/SKILL.md`: never commit, amend,
   push, or tag unless the user explicitly asks in the current conversation.
+- **Never merge a pull request** — not with the GitHub API/MCP, not with
+  `gh pr merge`, not by enabling auto-merge. Merging is a human decision: after
+  creating or updating a PR, stop and report the URL and the open state.
 - Prefer creating new branches from `main`; another branch is allowed with a
   stated reason (stacked work, follow-up on an unreleased branch). **Whichever
   base you use must be up to date first:** `git fetch origin`, fast-forward the
