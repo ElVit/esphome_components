@@ -1,19 +1,19 @@
 # State
 
-Snapshot: 2026-12-09. Update this file at the end of every larger task.
+Snapshot: 2026-12-10. Update this file at the end of every larger task.
 
 ## Current focus
 
-Documentation structure for future sessions just landed (analysis +
-`docs/architecture/protocol.md`, `docs/development/conventions.md`,
-`docs/triage/issues.md`). Nothing committed yet.
+On `fix/panasonic-setter-guard` (off `main` `1688951`): review items 1–3 are
+done. B1 command-frame guard `a188833`, entity-ID invariant test `bbaf2ff`, and
+the ADR-006 unknown-value policy for writable entities `5d63587` plus the
+`0.0.12` bump `3581658`. The branch is not pushed and has no pull request yet.
 
 ## Open tasks
 
-- [ ] Apply review fixes, highest value first (`docs/analysis/2026-12-repo-review.md`
-      §7): **B1** setter guard checks the wrong frame length → then the missing
-      `TYPES`-enum invariant test and the shared unsupported-value policy for
-      number/climate/water_heater.
+- [ ] Push `fix/panasonic-setter-guard` and open a pull request (a human merges).
+- [ ] Verify the ADR-006 C++ change on real hardware or in CI — no local
+      firmware build was possible, so the new publish paths are unverified.
 - [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
       model does not provide them (K/L only). Decide: README model table or
       per-model hiding. See `docs/triage/issues.md`.
@@ -22,8 +22,8 @@ Documentation structure for future sessions just landed (analysis +
       SET47-55 (commit `1f4896d`).
 - [ ] CI/pytest cleanup (B32, B33): Python 3.12 for the desk workflow, coverage
       source per suite, ignore coverage artifacts, validate `example_*.yaml`.
-- [ ] Keep `docs/architecture/*` honest when the next structural change lands.
-- [ ] Optional: verify the project memory setup in a fresh session with `/start`.
+- [ ] Remaining review gaps (B26): no test executes `CONFIG_SCHEMA` or `to_code`
+      for real; no negative validation tests; desk has no source-guard suite.
 
 ## Issue watch
 
@@ -35,8 +35,11 @@ diagnosing a reported value or a lost connection.
 
 - `panasonic_heatpump` is ESP32 + ESP-IDF only; Arduino/ESP8266 lives on the
   `heatpump/arduino` branch (ADR-001).
-- Unavailable model fields report unknown (ADR-005), but `number`, `climate`
-  and `water_heater` are not covered by that policy yet (review B15).
+- Unknown-value policy (ADR-005 + ADR-006) covers sensor, number, climate and
+  water_heater. `text_sensor` maps `UNDEFINED` to `unknown`; `binary_sensor`
+  cannot distinguish unset from `false`.
+- Detection knows exactly two sentinels (`-128 °C`, `-78 °C`); another pattern
+  needs a new rule in the shared helper.
 - `maidesite_desk` has no frame-length check (B21) and blocks the loop with
   `delay()` (B23); read the review before touching it.
 - Integration tests compile firmware and need ESPHome plus network access.
@@ -50,12 +53,19 @@ diagnosing a reported value or a lost connection.
   `docs/`, `.opencode/`); all GitHub issues reviewed → `ADR-005`.
 - 2026-12-09 read-only repository review:
   `docs/analysis/2026-12-repo-review.md` (34 confirmed findings, 9 hypotheses).
-- 2026-12-09 documentation structure: `docs/architecture/protocol.md`,
-  `docs/development/conventions.md`, `docs/triage/issues.md`, documentation
-  map and one-source-of-truth rules in `AGENTS.md`. Not committed.
+- 2026-12-09 documentation structure + branch base rule, merged as PR #49
+  (`main` = `1688951`).
+- 2026-12-10 `a188833` B1 fixed (command-frame index guard in all four
+  `set_command_*` setters); `c4aa346` forbid merging pull requests;
+  `29e055b` record both in the docs.
+- 2026-12-10 `bbaf2ff` entity-ID invariant suite (`TYPES` order vs. the eight
+  C++ `*Ids` enums, duplicate keys, `CONF_SELECTS` length); `ef753da` docs.
+- 2026-12-10 ADR-006: shared `is_unsupported_temperature`/`checked_temperature`/
+  `same_temperature` helpers; number keeps its last value, climate and water
+  heater publish `NAN` (`5d63587`), version `0.0.12` (`3581658`).
 
 ## Next step
 
-Pick the first open task, run `/start` for context, and work from
-`docs/architecture/overview.md` and the matching project skill. Protocol
-changes start at `docs/architecture/protocol.md`.
+Push the branch and open a pull request for `fix/panasonic-setter-guard`; a
+human merges it. Then run the firmware build in CI, and continue with the
+CI/pytest cleanup (B32, B33) or the desk hardening items from the review.

@@ -1,5 +1,6 @@
 #pragma once
 #include <atomic>
+#include <cmath>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <vector>
@@ -15,7 +16,7 @@
 #include "commands.h"
 
 #ifndef PANASONIC_HEATPUMP_VERSION
-#define PANASONIC_HEATPUMP_VERSION "0.0.11"
+#define PANASONIC_HEATPUMP_VERSION "0.0.12"
 #endif
 
 #ifndef KEEP_STATE
@@ -64,6 +65,25 @@ class PanasonicHeatpumpEntity {
   int id_{-1};
   int keep_state_{0};
 };
+
+// ADR-006: a field the model does not provide is sent as 0, or as 0x32 for the
+// optional zone/buffer/solar/pool water sensors. After the -128 offset of the
+// temperature formulas these are the only two values that cannot be a real
+// measurement.
+inline bool is_unsupported_temperature(const float value) {
+  return std::fabs(value + 128.0f) < 0.01f || std::fabs(value + 78.0f) < 0.01f;
+}
+
+// ADR-006: pass a sentinel through only when the user asked for raw values.
+inline float checked_temperature(const float value, const bool report_raw) {
+  return (!report_raw && is_unsupported_temperature(value)) ? NAN : value;
+}
+
+// NAN means unknown, so two unknowns must compare equal to avoid a state
+// publication on every frame.
+inline bool same_temperature(const float lhs, const float rhs) {
+  return (std::isnan(lhs) && std::isnan(rhs)) || lhs == rhs;
+}
 
 class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDevice {
  public:

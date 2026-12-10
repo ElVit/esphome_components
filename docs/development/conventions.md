@@ -21,14 +21,16 @@ decode case** — no compiler error, no test failure today.
   `panasonic-heatpump-entities` skill).
 - The same positional coupling applies to `CONF_SELECTS` (select option lists)
   and to the desk's `CONF_NUMBERS`.
-- A test that parses the headers and compares them with `TYPES` is on the
-  backlog (`docs/analysis/2026-12-repo-review.md`, improvement 2); until it
-  exists, re-check all three lists by hand.
+- `tests/panasonic_heatpump/test_panasonic_heatpump_entity_ids.py` compares
+  `TYPES` with the C++ enums for all eight platforms, checks for duplicate keys,
+  and checks the `CONF_SELECTS` length. If it fails, one side was reordered —
+  fix the order, do not edit the test.
 
 ## 2. Unknown and unsupported values
 
 ADR-005 defines the policy: entities stay model-independent, unavailable values
-read `unknown` instead of a plausible-looking number.
+read `unknown` instead of a plausible-looking number. ADR-006 extends it to the
+writable entities.
 
 | Platform | Behavior | Source |
 | --- | --- | --- |
@@ -36,15 +38,20 @@ read `unknown` instead of a plausible-looking number.
 | `text_sensor` | `UNDEFINED` → `"unknown"`, ignores the flag by design | `text_sensor/panasonic_heatpump_text_sensor.cpp:192` |
 | `select` | `UNDEFINED` → publish nothing (state stays) | `select/panasonic_heatpump_select.cpp:158` |
 | `binary_sensor` | cannot distinguish unset from `false`, publishes raw | ADR-005 |
-| `number`, `climate`, `water_heater` | **no filter today** — raw values reach the entity | review finding B15, open |
+| `number` | `-128`/`-78` → publish nothing (state stays), like `select` | `number/panasonic_heatpump_number.cpp` |
+| `climate`, `water_heater` | `-128`/`-78` → `NAN` for that temperature, mode still updates | `climate/*.cpp`, `water_heater/*.cpp` |
 
 Rules:
 
 - Never "fix" a missing value in the decoder before checking the model matrix
   in `components/panasonic_heatpump/README.md` and the raw frame.
-- Do not add a fourth strategy. Extending the policy to
-  `number`/`climate`/`water_heater` is backlog item 3; do it by generalizing
-  the existing flag, not by adding per-platform logic.
+- Do not add a fifth strategy. Use the shared helpers in `panasonic_heatpump.h`
+  (`is_unsupported_temperature`, `checked_temperature`, `same_temperature`) and
+  the platform's own unknown representation: `NAN` where ESPHome knows it,
+  "keep the last state" where it does not.
+- A missing temperature decodes to exactly `-128 °C` or `-78 °C`. If a model
+  turns out to use another pattern, extend the helper and document it here —
+  never inline a check in one adapter.
 
 ## 3. The main loop must not block
 
@@ -64,7 +71,10 @@ Rules:
   there is **no** guarantee today (review B21) — check `message.size()` before
   indexing in `decode_response`.
 - SET indices are bounded by the **command** frame (111 bytes), not by the
-  response (203) — review B1.
+  response (203) — review B1. All four `set_command_*` setters enforce
+  `index >= DATA_MESSAGE_SIZE - 1` and return early; the last command byte is
+  the checksum. The source guard test
+  `test_setter_guards_command_frame_index` keeps that guard in place.
 - Protocol rules, offsets and magic bytes live in
   `docs/architecture/protocol.md`; update that file when one changes.
 

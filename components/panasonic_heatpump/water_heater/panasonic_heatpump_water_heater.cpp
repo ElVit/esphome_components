@@ -52,21 +52,22 @@ void PanasonicHeatpumpWaterHeater::publish_new_state(const std::vector<uint8_t>&
     return;
 
   uint8_t new_mode;
-  float new_target_temp_heat;
-  float new_current_temp;
+  float new_target_temp_heat = NAN;
+  float new_current_temp = NAN;
+  const bool report_raw = this->parent_->get_report_unsupported_values();
 
   new_mode = this->getWaterHeaterMode(data[6]);  // set9
   switch (this->id_) {
   case WaterHeaterIds::CONF_HEATER_TANK:
-    new_target_temp_heat = PanasonicDecode::getByteMinus128(data[42]);  // set11
-    new_current_temp = PanasonicDecode::getByteMinus128(data[141]);     // top10
+    new_target_temp_heat = checked_temperature(PanasonicDecode::getByteMinus128(data[42]), report_raw);  // set11
+    new_current_temp = checked_temperature(PanasonicDecode::getByteMinus128(data[141]), report_raw);     // top10
     break;
   default:
     return;
   };
 
-  if (this->mode_ == new_mode && this->target_temperature_ == new_target_temp_heat &&
-      this->current_temperature_ == new_current_temp)
+  if (this->mode_ == new_mode && same_temperature(this->target_temperature_, new_target_temp_heat) &&
+      same_temperature(this->current_temperature_, new_current_temp))
     return;
 
   if (new_mode != 0xFF)
