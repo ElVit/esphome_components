@@ -2,9 +2,10 @@
 Source-level regression tests for the panasonic_heatpump C++ component.
 
 The ``set_command_*`` setters read from ``heatpump_default_message_``, which is
-empty until the first response frame has been received. These tests make sure
-every setter checks the vector before accessing it, so the guards cannot be
-dropped accidentally.
+empty until the first response frame has been received. They also write into
+``command_message_``, which is shorter than the response frame. These tests make
+sure every setter checks both the vector and the index bound before accessing
+it, so the guards cannot be dropped accidentally.
 """
 
 import os
@@ -40,6 +41,8 @@ GUARD_PATTERN = re.compile(
     r"this->heatpump_default_message_\.empty\(\)\s*\|\|\s*"
     r"this->heatpump_default_message_\.size\(\)\s*<=\s*index"
 )
+
+COMMAND_GUARD_PATTERN = re.compile(r"index\s*>=\s*DATA_MESSAGE_SIZE\s*-\s*1")
 
 
 def _read_source():
@@ -85,6 +88,27 @@ def test_setter_guards_default_message(setter):
     assert (
         first_access == -1 or guard.start() < first_access
     ), f"{setter} accesses heatpump_default_message_ before the guard"
+
+
+@pytest.mark.parametrize("setter", SETTERS)
+def test_setter_guards_command_frame_index(setter):
+    """Each setter must reject indices that fall outside the command frame.
+
+    ``command_message_`` is ``DATA_MESSAGE_SIZE`` bytes long and its last byte is
+    the checksum, so a valid index must stay below ``DATA_MESSAGE_SIZE - 1``.
+    """
+    body = _function_body(_read_source(), setter)
+
+    guard = COMMAND_GUARD_PATTERN.search(body)
+    assert guard is not None, f"{setter} is missing the command frame index guard"
+    assert (
+        "return;" in body[guard.end() :]
+    ), f"{setter} command frame guard does not return early"
+
+    first_write = body.find("command_message_[")
+    assert (
+        first_write == -1 or guard.start() < first_write
+    ), f"{setter} writes command_message_ before the command frame guard"
 
 
 def test_curve_reads_fixed_indices_only_after_guard():
