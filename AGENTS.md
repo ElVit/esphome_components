@@ -100,6 +100,13 @@ report which commands ran and which were skipped.
 
 - Follow `.agents/skills/git-commit-messages/SKILL.md`: never commit, amend,
   push, or tag unless the user explicitly asks in the current conversation.
+- Prefer creating new branches from `main`; another branch is allowed with a
+  stated reason (stacked work, follow-up on an unreleased branch). **Whichever
+  base you use must be up to date first:** `git fetch origin`, fast-forward the
+  base to its upstream (`merge --ff-only`), then
+  `git switch -c <type>/<scope>-<topic> <base>`. Never branch from a stale
+  base, and name the base explicitly when it is not `main`. Details:
+  `.agents/skills/git-branch-names/SKILL.md`.
 - Do not edit `prototypes/` or generated analysis output unless the task is
   explicitly about them. They are reference material, not product code.
 - Do not modify `example_panasonic_heatpump.yaml` or

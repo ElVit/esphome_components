@@ -7,6 +7,32 @@ description: 'Use when choosing, creating, or reviewing Git branch names in this
 
 Use this skill when naming a new branch. Existing branch names are historical and should not be renamed just to match this convention.
 
+## Base branch
+
+`main` is the default base for a new branch, but it is not mandatory. Valid
+exceptions are stacked work, a follow-up commit on an unreleased branch, or a
+fix that must not wait for `main`.
+
+**Whatever the base is, it must be up to date before you branch from it.**
+
+1. `git fetch origin`
+2. Fast-forward the base branch to its upstream:
+   `git switch <base> && git merge --ff-only @{u}` (in a multi-worktree setup:
+   `git -C <base worktree> merge --ff-only @{u}`).
+   If the base has no upstream, fetch it explicitly and confirm it is current
+   before continuing.
+3. `git switch -c <type>/<scope>-<topic> <base>`
+
+Additional rules:
+
+- If the base is **not** `main`, name it when creating the branch and in the
+  pull request, so the reviewer knows what it stacks on.
+- Never base on a branch that is behind its upstream, diverged, stale, or
+  already merged.
+- If the fast-forward fails, stop and ask instead of branching from a diverged
+  base.
+- Do not force or reset the base branch to make it current.
+
 ## Convention
 
 For new branches, use:
