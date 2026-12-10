@@ -1,0 +1,61 @@
+# State
+
+Snapshot: 2026-12-09. Update this file at the end of every larger task.
+
+## Current focus
+
+Documentation structure for future sessions just landed (analysis +
+`docs/architecture/protocol.md`, `docs/development/conventions.md`,
+`docs/triage/issues.md`). Nothing committed yet.
+
+## Open tasks
+
+- [ ] Apply review fixes, highest value first (`docs/analysis/2026-12-repo-review.md`
+      §7): **B1** setter guard checks the wrong frame length → then the missing
+      `TYPES`-enum invariant test and the shared unsupported-value policy for
+      number/climate/water_heater.
+- [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
+      model does not provide them (K/L only). Decide: README model table or
+      per-model hiding. See `docs/triage/issues.md`.
+- [ ] Sync new HeishaMon TOP/XTOP/SET definitions and models with upstream
+      (`panasonic-heishamon-sync`). Last sync: models 73-90, TOP170-198,
+      SET47-55 (commit `1f4896d`).
+- [ ] CI/pytest cleanup (B32, B33): Python 3.12 for the desk workflow, coverage
+      source per suite, ignore coverage artifacts, validate `example_*.yaml`.
+- [ ] Keep `docs/architecture/*` honest when the next structural change lands.
+- [ ] Optional: verify the project memory setup in a fresh session with `/start`.
+
+## Issue watch
+
+[`docs/triage/issues.md`](docs/triage/issues.md): 1 open, 14 closed
+(2026-12-08), recurring symptoms and causes, triage checklist. Read it before
+diagnosing a reported value or a lost connection.
+
+## Known limitations
+
+- `panasonic_heatpump` is ESP32 + ESP-IDF only; Arduino/ESP8266 lives on the
+  `heatpump/arduino` branch (ADR-001).
+- Unavailable model fields report unknown (ADR-005), but `number`, `climate`
+  and `water_heater` are not covered by that policy yet (review B15).
+- `maidesite_desk` has no frame-length check (B21) and blocks the loop with
+  `delay()` (B23); read the review before touching it.
+- Integration tests compile firmware and need ESPHome plus network access.
+- `prototypes/` is frozen exploratory code, not built or tested.
+
+## Recent changes
+
+- 2026-12-06 `d3c4a51` skip UNDEFINED select options; 2026-12-07 `891c2f6`
+  merge PR #47 (HeishaMon sync skill), `c5155f2` align bit helper names.
+- 2026-12-08 project memory added (`AGENTS.md`, `PROJECT.md`, `STATE.md`,
+  `docs/`, `.opencode/`); all GitHub issues reviewed → `ADR-005`.
+- 2026-12-09 read-only repository review:
+  `docs/analysis/2026-12-repo-review.md` (34 confirmed findings, 9 hypotheses).
+- 2026-12-09 documentation structure: `docs/architecture/protocol.md`,
+  `docs/development/conventions.md`, `docs/triage/issues.md`, documentation
+  map and one-source-of-truth rules in `AGENTS.md`. Not committed.
+
+## Next step
+
+Pick the first open task, run `/start` for context, and work from
+`docs/architecture/overview.md` and the matching project skill. Protocol
+changes start at `docs/architecture/protocol.md`.

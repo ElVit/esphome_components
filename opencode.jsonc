@@ -1,0 +1,6 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Project memory: loaded into every session in this repository.
+  // AGENTS.md is discovered natively; these two files are added explicitly.
+  "instructions": ["PROJECT.md", "STATE.md"]
+}
