@@ -16,7 +16,7 @@
 #include "commands.h"
 
 #ifndef PANASONIC_HEATPUMP_VERSION
-#define PANASONIC_HEATPUMP_VERSION "0.0.11"
+#define PANASONIC_HEATPUMP_VERSION "0.0.12"
 #endif
 
 #ifndef KEEP_STATE
