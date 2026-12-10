@@ -1,19 +1,19 @@
 # State
 
-Snapshot: 2026-12-09. Update this file at the end of every larger task.
+Snapshot: 2026-12-10. Update this file at the end of every larger task.
 
 ## Current focus
 
-Documentation structure for future sessions just landed (analysis +
-`docs/architecture/protocol.md`, `docs/development/conventions.md`,
-`docs/triage/issues.md`). Nothing committed yet.
+Review fix B1 landed on `fix/panasonic-setter-guard` (off `main` `1688951`):
+the four `set_command_*` setters now also reject `index >= DATA_MESSAGE_SIZE - 1`
+so a SET index can no longer write past the 111-byte command frame. Not
+committed yet.
 
 ## Open tasks
 
-- [ ] Apply review fixes, highest value first (`docs/analysis/2026-12-repo-review.md`
-      §7): **B1** setter guard checks the wrong frame length → then the missing
-      `TYPES`-enum invariant test and the shared unsupported-value policy for
-      number/climate/water_heater.
+- [ ] Apply the remaining review fixes (`docs/analysis/2026-12-repo-review.md`
+      §7), next up: the missing `TYPES`-enum invariant test, then the shared
+      unsupported-value policy for `number`/`climate`/`water_heater` (B15).
 - [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
       model does not provide them (K/L only). Decide: README model table or
       per-model hiding. See `docs/triage/issues.md`.
@@ -22,8 +22,9 @@ Documentation structure for future sessions just landed (analysis +
       SET47-55 (commit `1f4896d`).
 - [ ] CI/pytest cleanup (B32, B33): Python 3.12 for the desk workflow, coverage
       source per suite, ignore coverage artifacts, validate `example_*.yaml`.
+- [ ] Decide whether B1 warrants a `bump:` commit (`PANASONIC_HEATPUMP_VERSION`
+      is `0.0.11`; past fixes were followed by a separate bump commit).
 - [ ] Keep `docs/architecture/*` honest when the next structural change lands.
-- [ ] Optional: verify the project memory setup in a fresh session with `/start`.
 
 ## Issue watch
 
@@ -50,12 +51,15 @@ diagnosing a reported value or a lost connection.
   `docs/`, `.opencode/`); all GitHub issues reviewed → `ADR-005`.
 - 2026-12-09 read-only repository review:
   `docs/analysis/2026-12-repo-review.md` (34 confirmed findings, 9 hypotheses).
-- 2026-12-09 documentation structure: `docs/architecture/protocol.md`,
-  `docs/development/conventions.md`, `docs/triage/issues.md`, documentation
-  map and one-source-of-truth rules in `AGENTS.md`. Not committed.
+- 2026-12-09 documentation structure + branch base rule, merged as PR #49
+  (`main` = `1688951`).
+- 2026-12-10 B1 fixed: command-frame index guard in all four
+  `set_command_*` setters plus the new source guard test
+  `test_setter_guards_command_frame_index`; `conventions.md` §4 updated.
 
 ## Next step
 
-Pick the first open task, run `/start` for context, and work from
-`docs/architecture/overview.md` and the matching project skill. Protocol
-changes start at `docs/architecture/protocol.md`.
+Continue the review backlog: add the `TYPES`-enum invariant test
+(`CONF_*` schema order must match the C++ `PanasonicCommand`/`SensorIds`
+enums), then the unsupported-value policy for `number`/`climate`/
+`water_heater`. Protocol changes start at `docs/architecture/protocol.md`.

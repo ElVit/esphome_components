@@ -64,7 +64,10 @@ Rules:
   there is **no** guarantee today (review B21) — check `message.size()` before
   indexing in `decode_response`.
 - SET indices are bounded by the **command** frame (111 bytes), not by the
-  response (203) — review B1.
+  response (203) — review B1. All four `set_command_*` setters enforce
+  `index >= DATA_MESSAGE_SIZE - 1` and return early; the last command byte is
+  the checksum. The source guard test
+  `test_setter_guards_command_frame_index` keeps that guard in place.
 - Protocol rules, offsets and magic bytes live in
   `docs/architecture/protocol.md`; update that file when one changes.
 
