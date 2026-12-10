@@ -17,7 +17,7 @@ conventions are documented in `docs/architecture/protocol.md`.
 | `uart_client_timeout` | `10000ms` | Timeout for the pass-through UART |
 | `request_send_interval` | `250ms` | Delay between queued SET commands |
 | `log_uart_msg` | `false` | Hex dump of raw frames |
-| `report_unsupported_values` | `false` | Publish fields with unknown/unsupported values instead of skipping them |
+| `report_unsupported_values` | `false` | Publish raw sentinels instead of unknown for sensor, number, climate and water_heater (ADR-005, ADR-006) |
 | `update_interval` | `3s` | Polling interval inherited from `PollingComponent` |
 
 Validation rejects ESP8266 and the Arduino framework and points users to the

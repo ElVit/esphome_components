@@ -4,16 +4,16 @@ Snapshot: 2026-12-10. Update this file at the end of every larger task.
 
 ## Current focus
 
-On `fix/panasonic-setter-guard` (off `main` `1688951`): review fix B1 (command
-frame bound in the four `set_command_*` setters) and the `TYPES` ↔ C++ enum
-invariant test are done. B1 is committed (`a188833`), the entity-ID test is not.
+On `fix/panasonic-setter-guard` (off `main` `1688951`): review items 1–3 are
+done. B1 command-frame guard `a188833`, entity-ID invariant test `bbaf2ff`, and
+the ADR-006 unknown-value policy for writable entities `5d63587` plus the
+`0.0.12` bump `3581658`. The branch is not pushed and has no pull request yet.
 
 ## Open tasks
 
-- [ ] Commit the entity-ID test work (branch `fix/panasonic-setter-guard`).
-- [ ] Review backlog item 3: one unsupported-value policy — wire
-      `number`/`climate`/`water_heater` into `report_unsupported_values`
-      (`docs/analysis/2026-12-repo-review.md`, finding B15).
+- [ ] Push `fix/panasonic-setter-guard` and open a pull request (a human merges).
+- [ ] Verify the ADR-006 C++ change on real hardware or in CI — no local
+      firmware build was possible, so the new publish paths are unverified.
 - [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
       model does not provide them (K/L only). Decide: README model table or
       per-model hiding. See `docs/triage/issues.md`.
@@ -22,8 +22,6 @@ invariant test are done. B1 is committed (`a188833`), the entity-ID test is not.
       SET47-55 (commit `1f4896d`).
 - [ ] CI/pytest cleanup (B32, B33): Python 3.12 for the desk workflow, coverage
       source per suite, ignore coverage artifacts, validate `example_*.yaml`.
-- [ ] Decide whether B1 warrants a `bump:` commit (`PANASONIC_HEATPUMP_VERSION`
-      is `0.0.11`; past fixes were followed by a separate bump commit).
 - [ ] Remaining review gaps (B26): no test executes `CONFIG_SCHEMA` or `to_code`
       for real; no negative validation tests; desk has no source-guard suite.
 
@@ -37,8 +35,11 @@ diagnosing a reported value or a lost connection.
 
 - `panasonic_heatpump` is ESP32 + ESP-IDF only; Arduino/ESP8266 lives on the
   `heatpump/arduino` branch (ADR-001).
-- Unavailable model fields report unknown (ADR-005), but `number`, `climate`
-  and `water_heater` are not covered by that policy yet (review B15).
+- Unknown-value policy (ADR-005 + ADR-006) covers sensor, number, climate and
+  water_heater. `text_sensor` maps `UNDEFINED` to `unknown`; `binary_sensor`
+  cannot distinguish unset from `false`.
+- Detection knows exactly two sentinels (`-128 °C`, `-78 °C`); another pattern
+  needs a new rule in the shared helper.
 - `maidesite_desk` has no frame-length check (B21) and blocks the loop with
   `delay()` (B23); read the review before touching it.
 - Integration tests compile firmware and need ESPHome plus network access.
@@ -55,15 +56,16 @@ diagnosing a reported value or a lost connection.
 - 2026-12-09 documentation structure + branch base rule, merged as PR #49
   (`main` = `1688951`).
 - 2026-12-10 `a188833` B1 fixed (command-frame index guard in all four
-  `set_command_*` setters) + source guard test; `c4aa346` forbid merging pull
-  requests in `AGENTS.md` and the PR skill; `29e055b` record both in the docs.
-- 2026-12-10 new source suite
-  `tests/panasonic_heatpump/test_panasonic_heatpump_entity_ids.py`: `TYPES`
-  order vs. the eight C++ `*Ids` enums, duplicate keys, `CONF_SELECTS` length.
-  `testing.md` and `conventions.md` §1 updated. Not committed.
+  `set_command_*` setters); `c4aa346` forbid merging pull requests;
+  `29e055b` record both in the docs.
+- 2026-12-10 `bbaf2ff` entity-ID invariant suite (`TYPES` order vs. the eight
+  C++ `*Ids` enums, duplicate keys, `CONF_SELECTS` length); `ef753da` docs.
+- 2026-12-10 ADR-006: shared `is_unsupported_temperature`/`checked_temperature`/
+  `same_temperature` helpers; number keeps its last value, climate and water
+  heater publish `NAN` (`5d63587`), version `0.0.12` (`3581658`).
 
 ## Next step
 
-Commit the entity-ID test, then implement backlog item 3: extend ADR-005's
-unknown policy to `number`, `climate` and `water_heater`. Protocol changes start
-at `docs/architecture/protocol.md`.
+Push the branch and open a pull request for `fix/panasonic-setter-guard`; a
+human merges it. Then run the firmware build in CI, and continue with the
+CI/pytest cleanup (B32, B33) or the desk hardening items from the review.
