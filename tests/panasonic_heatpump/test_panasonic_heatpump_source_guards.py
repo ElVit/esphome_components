@@ -29,6 +29,16 @@ TEXT_SENSOR_CPP_PATH = os.path.join(
 SELECT_CPP_PATH = os.path.join(
     COMPONENT_PATH, "select", "panasonic_heatpump_select.cpp"
 )
+NUMBER_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "number", "panasonic_heatpump_number.cpp"
+)
+CLIMATE_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "climate", "panasonic_heatpump_climate.cpp"
+)
+WATER_HEATER_CPP_PATH = os.path.join(
+    COMPONENT_PATH, "water_heater", "panasonic_heatpump_water_heater.cpp"
+)
+BASE_HEADER_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.h")
 
 SETTERS = [
     "set_command_high_nibble",
@@ -196,3 +206,60 @@ def test_select_skips_undefined_option():
 
     assert 'new_state == "UNDEFINED"' in body
     assert "publish_state(new_state)" in body
+
+
+def test_unknown_helpers_are_shared():
+    """ADR-006: the sentinel detection lives in one place and knows both values."""
+    header = _read_file(BASE_HEADER_PATH)
+
+    for signature in (
+        "inline bool is_unsupported_temperature(",
+        "inline float checked_temperature(",
+        "inline bool same_temperature(",
+    ):
+        assert signature in header, f"missing shared helper {signature}"
+
+    helpers = _body_after(
+        header, header.index("inline bool is_unsupported_temperature(")
+    )
+    assert "std::fabs(value + 128.0f)" in helpers
+    assert "std::fabs(value + 78.0f)" in helpers
+
+
+def test_number_keeps_last_state_for_unsupported_values():
+    """A number has no unknown state, so a sentinel must not reach publish_state."""
+    cpp = _read_file(NUMBER_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpNumber::publish_new_state(")
+    )
+
+    guard = body.index("is_unsupported_temperature(new_state)")
+    assert "get_report_unsupported_values()" in body[:guard]
+    assert "return;" in body[guard:]
+    assert guard < body.index("this->publish_state(new_state);")
+
+
+def test_climate_sanitizes_every_temperature():
+    """Climate targets and current temperatures must pass the ADR-006 filter."""
+    cpp = _read_file(CLIMATE_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpClimate::publish_new_state(")
+    )
+
+    assert "get_report_unsupported_values()" in body
+    # every decoded temperature must pass through the filter
+    assert body.count("checked_temperature(") == body.count("getByteMinus128(")
+    # two single-point comparisons plus three two-point comparisons
+    assert body.count("same_temperature(") == 5
+
+
+def test_water_heater_sanitizes_every_temperature():
+    """Water heater target and current temperature must pass the ADR-006 filter."""
+    cpp = _read_file(WATER_HEATER_CPP_PATH)
+    body = _body_after(
+        cpp, cpp.index("void PanasonicHeatpumpWaterHeater::publish_new_state(")
+    )
+
+    assert "get_report_unsupported_values()" in body
+    assert body.count("checked_temperature(") == body.count("getByteMinus128(")
+    assert body.count("same_temperature(") == 2
