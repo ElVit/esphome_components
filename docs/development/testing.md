@@ -18,8 +18,13 @@ firmware and therefore need network access on first run.
 | Path | Type | Speed | Purpose |
 | --- | --- | --- | --- |
 | `tests/<component>/test_<component>_unit.py` | unit | fast | Schema shape, metadata, platform imports, code generation |
+| `tests/<component>/test_<component>_source_guards.py` | source | fast | Guards and policies that must not be dropped from the C++ sources |
+| `tests/<component>/test_<component>_entity_ids.py` | source | fast | Positional identity: `TYPES` order vs. the C++ `*Ids` enums |
 | `tests/<component>/test_<component>_integration.py` | integration | slow | `esphome config` validation and compile checks |
 | `tests/<component>/test_<component>_*.yaml` | fixtures | — | Board-specific configurations |
+
+The two `source` suites import nothing from ESPHome; they only read the
+component sources, so they run on a bare interpreter.
 
 ## Commands
 

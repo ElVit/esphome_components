@@ -21,9 +21,10 @@ decode case** — no compiler error, no test failure today.
   `panasonic-heatpump-entities` skill).
 - The same positional coupling applies to `CONF_SELECTS` (select option lists)
   and to the desk's `CONF_NUMBERS`.
-- A test that parses the headers and compares them with `TYPES` is on the
-  backlog (`docs/analysis/2026-12-repo-review.md`, improvement 2); until it
-  exists, re-check all three lists by hand.
+- `tests/panasonic_heatpump/test_panasonic_heatpump_entity_ids.py` compares
+  `TYPES` with the C++ enums for all eight platforms, checks for duplicate keys,
+  and checks the `CONF_SELECTS` length. If it fails, one side was reordered —
+  fix the order, do not edit the test.
 
 ## 2. Unknown and unsupported values
 
