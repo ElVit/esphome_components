@@ -102,6 +102,9 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   bool get_emulate_optional_pcb() const {
     return this->emulate_optional_pcb_;
   }
+  void set_optional_pcb_send_interval(uint32_t interval_ms) {
+    this->optional_pcb_send_interval_ = interval_ms;
+  }
   // functions to use in esphome lambda
   int get_response_byte(const int index);
   int get_extra_response_byte(const int index);
@@ -111,7 +114,8 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void set_command_byte(const uint8_t value, const uint8_t index);
   void set_command_curve(const uint8_t value, const uint8_t index);
   // optional pcb command functions
-  void set_demand_control(uint8_t value);
+  void set_demand_control(uint8_t percent);
+  void set_demand_control_step(uint8_t step);
   void set_sg_ready_mode(uint8_t mode);
   // entity functions
   void add_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
@@ -168,7 +172,8 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   std::vector<uint8_t> heatpump_default_message_;
   std::vector<uint8_t> heatpump_extra_message_;
   std::vector<uint8_t> command_message_;
-  static const uint32_t OPTIONAL_PCB_SEND_INTERVAL{1000};  // 1000 ms
+  static const uint32_t DEFAULT_OPTIONAL_PCB_SEND_INTERVAL{1000};  // 1000 ms
+  uint32_t optional_pcb_send_interval_{DEFAULT_OPTIONAL_PCB_SEND_INTERVAL};
   uint32_t last_optional_pcb_ms_{0};
   std::array<uint8_t, OPTIONAL_MESSAGE_SIZE - 1> optional_pcb_data_{{
       0xF1,  // Byte 0: Header

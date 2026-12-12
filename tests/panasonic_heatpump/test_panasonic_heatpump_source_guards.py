@@ -182,9 +182,11 @@ def test_optional_pcb_buffer_and_send_interval():
     assert "#define OPTIONAL_MESSAGE_SIZE 20" in commands_header
 
     header = _read_file(HEADER_PATH)
-    assert "OPTIONAL_PCB_SEND_INTERVAL{1000}" in header
+    assert "DEFAULT_OPTIONAL_PCB_SEND_INTERVAL{1000}" in header
+    assert "optional_pcb_send_interval_{DEFAULT_OPTIONAL_PCB_SEND_INTERVAL}" in header
     assert "std::array<uint8_t, OPTIONAL_MESSAGE_SIZE - 1> optional_pcb_data_" in header
-    assert "void set_demand_control(uint8_t value);" in header
+    assert "void set_demand_control(uint8_t percent);" in header
+    assert "void set_demand_control_step(uint8_t step);" in header
     assert "void set_sg_ready_mode(uint8_t mode);" in header
 
 
@@ -193,12 +195,17 @@ def test_optional_pcb_setters_validate_and_send():
     source = _read_source()
 
     demand_body = _function_body(source, "set_demand_control")
-    assert "value <= 4" in demand_body
-    assert "PanasonicCommand::setDemandControl(value)" in demand_body
-    assert "value >= 43 && value <= 235" in demand_body
+    assert "percent < 1 || percent > 100" in demand_body
     assert "this->optional_pcb_data_[14]" in demand_body
     assert "this->emulate_optional_pcb_ = true;" in demand_body
     assert "this->send_optional_pcb_request();" in demand_body
+
+    step_body = _function_body(source, "set_demand_control_step")
+    assert "step > 4" in step_body
+    assert "PanasonicCommand::setDemandControl(step)" in step_body
+    assert "this->optional_pcb_data_[14]" in step_body
+    assert "this->emulate_optional_pcb_ = true;" in step_body
+    assert "this->send_optional_pcb_request();" in step_body
 
     sg_body = _function_body(source, "set_sg_ready_mode")
     assert "mode > 3" in sg_body

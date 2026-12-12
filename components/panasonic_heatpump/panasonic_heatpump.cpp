@@ -170,7 +170,7 @@ void PanasonicHeatpumpComponent::loop() {
     this->loop_state_ = LoopState::SEND_REQUEST;
     break;
   case LoopState::SEND_REQUEST:
-    if (this->emulate_optional_pcb_ && millis() - this->last_optional_pcb_ms_ >= OPTIONAL_PCB_SEND_INTERVAL) {
+    if (this->emulate_optional_pcb_ && millis() - this->last_optional_pcb_ms_ >= this->optional_pcb_send_interval_) {
       this->send_optional_pcb_request();
     }
     this->send_request();
@@ -533,16 +533,27 @@ void PanasonicHeatpumpComponent::send_optional_pcb_request() {
   this->last_optional_pcb_ms_ = millis();
 }
 
-void PanasonicHeatpumpComponent::set_demand_control(uint8_t value) {
-  if (value <= 4) {
-    this->optional_pcb_data_[14] = PanasonicCommand::setDemandControl(value);
-  } else if (value >= 43 && value <= 235) {
-    this->optional_pcb_data_[14] = value;
-  } else {
-    ESP_LOGW(TAG, "Invalid demand control value: %u (expected 0-4 or 43-235)", value);
+void PanasonicHeatpumpComponent::set_demand_control(uint8_t percent) {
+  if (percent < 1 || percent > 100) {
+    ESP_LOGW(TAG, "Invalid demand control percentage: %u (expected 1-100)", percent);
     return;
   }
 
+  // Linearly map 1..100% to Optional PCB byte 14 range 0x2B (43) .. 0xEB (235)
+  this->optional_pcb_data_[14] = static_cast<uint8_t>(43 + ((static_cast<uint32_t>(percent) - 1) * 192 + 49) / 99);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
+}
+
+void PanasonicHeatpumpComponent::set_demand_control_step(uint8_t step) {
+  if (step > 4) {
+    ESP_LOGW(TAG, "Invalid demand control step: %u (expected 0-4)", step);
+    return;
+  }
+
+  this->optional_pcb_data_[14] = PanasonicCommand::setDemandControl(step);
   this->emulate_optional_pcb_ = true;
   if (this->request_queue_handle_ != nullptr) {
     this->send_optional_pcb_request();

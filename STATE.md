@@ -44,8 +44,9 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
-- 2026-12-12 Optional PCB emulation (`emulate_optional_pcb`, 20-byte `0x50`
-  telegram every 1000 ms, `set_demand_control`, `set_sg_ready_mode`) added to
+- 2026-12-12 Optional PCB emulation (`emulate_optional_pcb`,
+  `optional_pcb_send_interval`, 20-byte `0x50` telegram, `set_demand_control`
+  1–100%, `set_demand_control_step` 0–4, `set_sg_ready_mode`) added to
   `panasonic_heatpump` (`v0.0.12`); ESPHome/pytest not available locally to run
   full firmware compile. Not committed.
 - 2026-12-06 `d3c4a51` skip UNDEFINED select options; 2026-12-07 `891c2f6`
