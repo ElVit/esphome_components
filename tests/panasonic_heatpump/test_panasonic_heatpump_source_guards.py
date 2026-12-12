@@ -15,7 +15,9 @@ import pytest
 COMPONENT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "components", "panasonic_heatpump"
 )
+HEADER_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.h")
 CPP_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.cpp")
+COMMANDS_HEADER_PATH = os.path.join(COMPONENT_PATH, "commands.h")
 SENSOR_HEADER_PATH = os.path.join(
     COMPONENT_PATH, "sensor", "panasonic_heatpump_sensor.h"
 )
@@ -172,3 +174,42 @@ def test_select_skips_undefined_option():
 
     assert 'new_state == "UNDEFINED"' in body
     assert "publish_state(new_state)" in body
+
+
+def test_optional_pcb_buffer_and_send_interval():
+    """Optional PCB emulation defines a 19-byte buffer and 1000 ms send interval."""
+    commands_header = _read_file(COMMANDS_HEADER_PATH)
+    assert "#define OPTIONAL_MESSAGE_SIZE 20" in commands_header
+
+    header = _read_file(HEADER_PATH)
+    assert "OPTIONAL_PCB_SEND_INTERVAL{1000}" in header
+    assert "std::array<uint8_t, OPTIONAL_MESSAGE_SIZE - 1> optional_pcb_data_" in header
+    assert "void set_demand_control(uint8_t value);" in header
+    assert "void set_sg_ready_mode(uint8_t mode);" in header
+
+
+def test_optional_pcb_setters_validate_and_send():
+    """Optional PCB setters must validate ranges, auto-enable, and queue a frame."""
+    source = _read_source()
+
+    demand_body = _function_body(source, "set_demand_control")
+    assert "value <= 4" in demand_body
+    assert "PanasonicCommand::setDemandControl(value)" in demand_body
+    assert "value >= 43 && value <= 235" in demand_body
+    assert "this->optional_pcb_data_[14]" in demand_body
+    assert "this->emulate_optional_pcb_ = true;" in demand_body
+    assert "this->send_optional_pcb_request();" in demand_body
+
+    sg_body = _function_body(source, "set_sg_ready_mode")
+    assert "mode > 3" in sg_body
+    assert (
+        "PanasonicCommand::setByte6(this->optional_pcb_data_[6], mode, 0b11, 4)"
+        in sg_body
+    )
+    assert "this->emulate_optional_pcb_ = true;" in sg_body
+    assert "this->send_optional_pcb_request();" in sg_body
+
+    send_body = _function_body(source, "send_optional_pcb_request")
+    assert "PanasonicCommand::calcChecksum(message, message.size())" in send_body
+    assert "this->queue_request(message);" in send_body
+    assert "this->last_optional_pcb_ms_ = millis();" in send_body

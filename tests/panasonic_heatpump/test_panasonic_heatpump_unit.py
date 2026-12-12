@@ -99,6 +99,9 @@ class TestPanasonicHeatpumpConfig:
         assert hasattr(ph_init, "CONF_REPORT_UNSUPPORTED_VALUES")
         assert ph_init.CONF_REPORT_UNSUPPORTED_VALUES == "report_unsupported_values"
 
+        assert hasattr(ph_init, "CONF_EMULATE_OPTIONAL_PCB")
+        assert ph_init.CONF_EMULATE_OPTIONAL_PCB == "emulate_optional_pcb"
+
     @patch("esphome.components.uart")
     @patch("esphome.codegen")
     def test_config_schema_structure(self, mock_cg, mock_uart):

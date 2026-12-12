@@ -170,6 +170,9 @@ void PanasonicHeatpumpComponent::loop() {
     this->loop_state_ = LoopState::SEND_REQUEST;
     break;
   case LoopState::SEND_REQUEST:
+    if (this->emulate_optional_pcb_ && millis() - this->last_optional_pcb_ms_ >= OPTIONAL_PCB_SEND_INTERVAL) {
+      this->send_optional_pcb_request();
+    }
     this->send_request();
     // fallthrough
   default:
@@ -519,6 +522,44 @@ void PanasonicHeatpumpComponent::set_command_curve(const uint8_t value, const ui
 
   ESP_LOGD(TAG, "Queue command request");
   this->queue_request(this->command_message_);
+}
+
+void PanasonicHeatpumpComponent::send_optional_pcb_request() {
+  std::vector<uint8_t> message(this->optional_pcb_data_.begin(), this->optional_pcb_data_.end());
+  message.push_back(PanasonicCommand::calcChecksum(message, message.size()));
+
+  ESP_LOGD(TAG, "Queue optional PCB request");
+  this->queue_request(message);
+  this->last_optional_pcb_ms_ = millis();
+}
+
+void PanasonicHeatpumpComponent::set_demand_control(uint8_t value) {
+  if (value <= 4) {
+    this->optional_pcb_data_[14] = PanasonicCommand::setDemandControl(value);
+  } else if (value >= 43 && value <= 235) {
+    this->optional_pcb_data_[14] = value;
+  } else {
+    ESP_LOGW(TAG, "Invalid demand control value: %u (expected 0-4 or 43-235)", value);
+    return;
+  }
+
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
+}
+
+void PanasonicHeatpumpComponent::set_sg_ready_mode(uint8_t mode) {
+  if (mode > 3) {
+    ESP_LOGW(TAG, "Invalid SG Ready mode: %u (expected 0-3)", mode);
+    return;
+  }
+
+  this->optional_pcb_data_[6] = PanasonicCommand::setByte6(this->optional_pcb_data_[6], mode, 0b11, 4);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
 }
 
 void PanasonicHeatpumpComponent::queue_request(const std::vector<uint8_t>& message) {

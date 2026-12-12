@@ -43,6 +43,7 @@ panasonic_heatpump:
   uart_client_id: uart_cz_taw1
   log_uart_msg: true
   report_unsupported_values: true
+  emulate_optional_pcb: true
   update_interval: 3s
 
 # Test all sensor types

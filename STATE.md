@@ -1,12 +1,12 @@
 # State
 
-Snapshot: 2026-12-09. Update this file at the end of every larger task.
+Snapshot: 2026-12-12. Update this file at the end of every larger task.
 
 ## Current focus
 
-Documentation structure for future sessions just landed (analysis +
-`docs/architecture/protocol.md`, `docs/development/conventions.md`,
-`docs/triage/issues.md`). Nothing committed yet.
+Optional PCB emulation (`emulate_optional_pcb`, `set_demand_control`,
+`set_sg_ready_mode`) implemented in `panasonic_heatpump` (`0.0.12`). Nothing
+committed yet.
 
 ## Open tasks
 
@@ -44,6 +44,10 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
+- 2026-12-12 Optional PCB emulation (`emulate_optional_pcb`, 20-byte `0x50`
+  telegram every 1000 ms, `set_demand_control`, `set_sg_ready_mode`) added to
+  `panasonic_heatpump` (`v0.0.12`); ESPHome/pytest not available locally to run
+  full firmware compile. Not committed.
 - 2026-12-06 `d3c4a51` skip UNDEFINED select options; 2026-12-07 `891c2f6`
   merge PR #47 (HeishaMon sync skill), `c5155f2` align bit helper names.
 - 2026-12-08 project memory added (`AGENTS.md`, `PROJECT.md`, `STATE.md`,

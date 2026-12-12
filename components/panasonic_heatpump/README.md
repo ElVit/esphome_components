@@ -149,6 +149,17 @@ Thanks to [oxyde42](https://github.com/oxyde42) there is also an exmaple yaml co
 * **report_unsupported_values** (*Optional*, boolean): Publish the raw out-of-range value for numeric sensors whose field is not provided by the heat pump (for example `-128 °C`, `-78 °C`, `-4.0 K` or `-1`) instead of an unknown state. This option only affects numeric sensors. Text sensors always report `unknown` instead of `UNDEFINED`; binary sensors cannot distinguish an unset field from `false`. Defaults to `false`.
 * **uart_client_timeout** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Maximum idle time for the `uart_client_id` connection. If no request is sent from the UART client for this duration, the component will send a POLLING request to the heatpump. This will (hopefully) prevent the heatpump from becoming unresponsive. This feature can also be disabled by setting this option to `100ms` or lower. Defaults to `10s`.
 * **request_send_interval** (*Optional*, [Time](https://esphome.io/guides/configuration-types/#time)): Minimum delay between UART requests. This can be increased for devices that need a larger gap between queued commands. Defaults to `250ms`.
+* **emulate_optional_pcb** (*Optional*, boolean): Emulates a physical Panasonic Optional PCB (`CZ-NS4P` / `CZ-NS5P`) by sending the 20-byte optional PCB telegram (`0xF1 0x11 0x01 0x50 ...`) every `1000ms` over UART. Also enabled automatically when `set_demand_control()` or `set_sg_ready_mode()` is called from a lambda. Defaults to `false`.
+
+### Optional PCB emulation (Demand Control & SG Ready)
+
+When `emulate_optional_pcb: true` is configured (or when either lambda helper is called), the component exposes two public C++ methods on `PanasonicHeatpumpComponent`:
+
+* `set_demand_control(uint8_t value)`:
+  * `0`..`4` maps to discrete Demand Control steps (`0xEB` = 100%, `0xB8`, `0x85`, `0x52`, `0x2B` = minimum).
+  * `43`..`235` writes the raw byte 14 value directly for continuous control.
+* `set_sg_ready_mode(uint8_t mode)`:
+  * `0` = Normal (Mode 2), `1` = Block (Mode 1), `2` = Boost 1 (Mode 3), `3` = Boost 2 (Mode 4) via bits 4–5 of byte 6.
 
 ### Model support
 

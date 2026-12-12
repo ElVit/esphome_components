@@ -15,6 +15,7 @@ Locations refer to the files in `components/panasonic_heatpump/`.
 | Polling request | 111 bytes | `DATA_MESSAGE_SIZE`, `commands.h:12` |
 | Extra polling request | 111 bytes | `commands.cpp:17` |
 | SET command | 111 bytes | `commands.cpp:24` |
+| Optional PCB telegram | 20 bytes | `OPTIONAL_MESSAGE_SIZE`, `commands.h:15` |
 | Header | 4 bytes | `HEADER_SIZE`, `panasonic_heatpump.h:148` |
 
 ## Response frame
@@ -77,6 +78,13 @@ missing XTOP values.
 | `PollingMessage` | `0x71` | `0x10` | `0x12` |
 | `PollingExtraMessage` | `0x71` | `0x21` | `0x01` |
 | `CommandMessage` | `0xF1` | `0x10` | `0x92` |
+| Optional PCB (`optional_pcb_data_`) | `0xF1` | `0x50` | dynamic (20th byte) |
+
+Optional PCB emulation sends a 20-byte frame (`0xF1 0x11 0x01 0x50 ...` + checksum)
+every 1000 ms via `queue_request()` (and immediately on `set_demand_control()` /
+`set_sg_ready_mode()`): byte 6 bits 4–5 carry SG Ready mode (`0..3`), byte 14
+carries Demand Control (`0xEB` = 100% down to `0x2B` = minimum), and unused
+sensor bytes default to `0xFF`.
 
 The checksum of an outgoing frame is computed as the two's complement of the
 sum of all preceding bytes: `(sum ^ 0xFF) + 1` (`commands.cpp:32-39`), stored
