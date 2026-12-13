@@ -20,6 +20,21 @@ class UARTClientAccessGuard {
  private:
   SemaphoreHandle_t mutex_;
 };
+
+class ReceivingGuard {
+ public:
+  ReceivingGuard(std::atomic<bool>* flag, bool active) : flag_(active ? flag : nullptr) {
+    if (this->flag_ != nullptr)
+      this->flag_->store(true, std::memory_order_release);
+  }
+  ~ReceivingGuard() {
+    if (this->flag_ != nullptr)
+      this->flag_->store(false, std::memory_order_release);
+  }
+
+ private:
+  std::atomic<bool>* flag_;
+};
 }  // namespace
 
 void PanasonicHeatpumpComponent::dump_config() {
@@ -109,6 +124,7 @@ void PanasonicHeatpumpComponent::loop() {
     case ResponseType::EXTRA:
       this->loop_state_ = LoopState::PUBLISH_EXTRA_SENSOR;
       break;
+    case ResponseType::OPTIONAL_PCB:
     default:
       this->loop_state_ = LoopState::SEND_REQUEST;
       break;
@@ -170,6 +186,9 @@ void PanasonicHeatpumpComponent::loop() {
     this->loop_state_ = LoopState::SEND_REQUEST;
     break;
   case LoopState::SEND_REQUEST:
+    if (this->emulate_optional_pcb_ && millis() - this->last_optional_pcb_ms_ >= this->optional_pcb_send_interval_) {
+      this->send_optional_pcb_request();
+    }
     this->send_request();
     // fallthrough
   default:
@@ -255,6 +274,8 @@ bool PanasonicHeatpumpComponent::receive_from_uart(uart::UARTComponent* uartComp
     return false;
   }
 
+  ReceivingGuard rx_guard(&this->heatpump_uart_receiving_, uartComp == this->parent_);
+
   // Prepare buffer for header reading.
   // Header is 4 bytes long and first byte is already read.
   // Message may be up to 256 bytes long,
@@ -312,8 +333,9 @@ bool PanasonicHeatpumpComponent::verify_message_header(const std::vector<uint8_t
   }
 
   // Check header bytes 3 and 4
-  if ((message[2] != 0x01 && message[2] != 0x10) ||                        // 3. byte shall be 0x01 or 0x10
-      (message[3] != 0x01 && message[3] != 0x10 && message[3] != 0x21)) {  // 4. byte shall be 0x01, 0x10 or 0x21
+  if ((message[2] != 0x01 && message[2] != 0x10) ||  // 3. byte shall be 0x01 or 0x10
+      (message[3] != 0x01 && message[3] != 0x10 && message[3] != 0x21 &&
+       message[3] != 0x50)) {  // 4. byte shall be 0x01, 0x10, 0x21 or 0x50
     ESP_LOGW(TAG, "Invalid message header: 0x%s. Drop message.",
              PanasonicHelpers::byte_array_to_hex_string(message, ',').c_str());
     return false;
@@ -325,6 +347,12 @@ bool PanasonicHeatpumpComponent::verify_message_header(const std::vector<uint8_t
   size_t total_expected = message[1] + 3;
   if (total_expected < 6 || total_expected > RESPONSE_MSG_SIZE) {
     ESP_LOGW(TAG, "Invalid message length byte: 0x%02X (total_expected=%zu). Drop message.", message[1],
+             total_expected);
+    return false;
+  }
+
+  if (message[3] == 0x50 && total_expected != OPTIONAL_MESSAGE_SIZE) {
+    ESP_LOGW(TAG, "Invalid optional PCB message length byte: 0x%02X (total_expected=%zu). Drop message.", message[1],
              total_expected);
     return false;
   }
@@ -373,6 +401,9 @@ ResponseType PanasonicHeatpumpComponent::read_response() {
   } else if (type == 0x21) {
     responseType = ResponseType::EXTRA;
     this->heatpump_extra_message_ = std::move(*message);
+  } else if (type == 0x50) {
+    ESP_LOGD(TAG, "Received optional PCB response");
+    responseType = ResponseType::OPTIONAL_PCB;
   } else {
     ESP_LOGW(TAG, "Unknown response type in byte 3: 0x%02X", type);
     responseType = ResponseType::UNKNOWN;
@@ -385,8 +416,18 @@ ResponseType PanasonicHeatpumpComponent::read_response() {
 bool PanasonicHeatpumpComponent::check_response_length(const std::vector<uint8_t>& message) {
   // Read response message:
   // format:          0x71 [payload_length] 0x01 [0x10 || 0x21] [[TOP0 - TOP114] ...] 0x00 [checksum]
+  //                  0x71 0x11             0x01 0x50           [15 optional PCB bytes] [checksum]
   // payload_length:  payload_length + 3 = packet_length
   // checksum:        if (sum(all bytes) & 0xFF == 0) ==> valid packet
+  if (message.size() >= HEADER_SIZE && message[3] == 0x50) {
+    if (message.size() == OPTIONAL_MESSAGE_SIZE)
+      return true;
+
+    ESP_LOGW(TAG, "Optional PCB response length mismatch: received %zu - expected %u", message.size(),
+             OPTIONAL_MESSAGE_SIZE);
+    return false;
+  }
+
   if (message.size() == RESPONSE_MSG_SIZE)
     return true;
 
@@ -397,6 +438,11 @@ bool PanasonicHeatpumpComponent::check_response_length(const std::vector<uint8_t
 void PanasonicHeatpumpComponent::send_request() {
   if (millis() - request_send_time_ < this->request_send_interval_) {
     // wait until the interval is over
+    return;
+  }
+
+  if (this->heatpump_uart_receiving_.load(std::memory_order_acquire)) {
+    // wait until incoming message from heatpump finishes or times out
     return;
   }
 
@@ -519,6 +565,55 @@ void PanasonicHeatpumpComponent::set_command_curve(const uint8_t value, const ui
 
   ESP_LOGD(TAG, "Queue command request");
   this->queue_request(this->command_message_);
+}
+
+void PanasonicHeatpumpComponent::send_optional_pcb_request() {
+  std::vector<uint8_t> message(this->optional_pcb_data_.begin(), this->optional_pcb_data_.end());
+  message.push_back(PanasonicCommand::calcChecksum(message, message.size()));
+
+  ESP_LOGD(TAG, "Queue optional PCB request");
+  this->queue_request(message);
+  this->last_optional_pcb_ms_ = millis();
+}
+
+void PanasonicHeatpumpComponent::set_demand_control(uint8_t percent) {
+  if (percent < 1 || percent > 100) {
+    ESP_LOGW(TAG, "Invalid demand control percentage: %u (expected 1-100)", percent);
+    return;
+  }
+
+  // Linearly map 1..100% to Optional PCB byte 14 range 0x2B (43) .. 0xEB (235)
+  this->optional_pcb_data_[14] = static_cast<uint8_t>(43 + ((static_cast<uint32_t>(percent) - 1) * 192 + 49) / 99);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
+}
+
+void PanasonicHeatpumpComponent::set_demand_control_step(uint8_t step) {
+  if (step > 4) {
+    ESP_LOGW(TAG, "Invalid demand control step: %u (expected 0-4)", step);
+    return;
+  }
+
+  this->optional_pcb_data_[14] = PanasonicCommand::setDemandControl(step);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
+}
+
+void PanasonicHeatpumpComponent::set_sg_ready_mode(uint8_t mode) {
+  if (mode > 3) {
+    ESP_LOGW(TAG, "Invalid SG Ready mode: %u (expected 0-3)", mode);
+    return;
+  }
+
+  this->optional_pcb_data_[6] = PanasonicCommand::setByte6(this->optional_pcb_data_[6], mode, 0b11, 4);
+  this->emulate_optional_pcb_ = true;
+  if (this->request_queue_handle_ != nullptr) {
+    this->send_optional_pcb_request();
+  }
 }
 
 void PanasonicHeatpumpComponent::queue_request(const std::vector<uint8_t>& message) {

@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <atomic>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
@@ -15,7 +16,7 @@
 #include "commands.h"
 
 #ifndef PANASONIC_HEATPUMP_VERSION
-#define PANASONIC_HEATPUMP_VERSION "0.0.11"
+#define PANASONIC_HEATPUMP_VERSION "0.0.12"
 #endif
 
 #ifndef KEEP_STATE
@@ -51,6 +52,7 @@ enum ResponseType : uint8_t {
   UNKNOWN,
   STANDARD,
   EXTRA,
+  OPTIONAL_PCB,
 };
 
 class PanasonicHeatpumpEntity {
@@ -95,6 +97,15 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   bool get_report_unsupported_values() const {
     return this->report_unsupported_values_;
   }
+  void set_emulate_optional_pcb(bool active) {
+    this->emulate_optional_pcb_ = active;
+  }
+  bool get_emulate_optional_pcb() const {
+    return this->emulate_optional_pcb_;
+  }
+  void set_optional_pcb_send_interval(uint32_t interval_ms) {
+    this->optional_pcb_send_interval_ = interval_ms;
+  }
   // functions to use in esphome lambda
   int get_response_byte(const int index);
   int get_extra_response_byte(const int index);
@@ -103,6 +114,10 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void set_command_low_nibble(const uint8_t value, const uint8_t index);
   void set_command_byte(const uint8_t value, const uint8_t index);
   void set_command_curve(const uint8_t value, const uint8_t index);
+  // optional pcb command functions
+  void set_demand_control(uint8_t percent);
+  void set_demand_control_step(uint8_t step);
+  void set_sg_ready_mode(uint8_t mode);
   // entity functions
   void add_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
     binary_sensors_.push_back(binary_sensor);
@@ -140,7 +155,9 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   // options variables
   bool log_uart_msg_{false};
   bool report_unsupported_values_{false};
+  bool emulate_optional_pcb_{false};
   std::atomic<uint32_t> last_client_request_time_{0};
+  std::atomic<bool> heatpump_uart_receiving_{false};
   uint32_t uart_client_timeout_{10000};                      // 10 sec
   static const uint32_t DEFAULT_REQUEST_SEND_INTERVAL{250};  // 250 ms
   uint32_t request_send_interval_{DEFAULT_REQUEST_SEND_INTERVAL};
@@ -157,6 +174,30 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   std::vector<uint8_t> heatpump_default_message_;
   std::vector<uint8_t> heatpump_extra_message_;
   std::vector<uint8_t> command_message_;
+  static const uint32_t DEFAULT_OPTIONAL_PCB_SEND_INTERVAL{1000};  // 1000 ms
+  uint32_t optional_pcb_send_interval_{DEFAULT_OPTIONAL_PCB_SEND_INTERVAL};
+  uint32_t last_optional_pcb_ms_{0};
+  std::array<uint8_t, OPTIONAL_MESSAGE_SIZE - 1> optional_pcb_data_{{
+      0xF1,  // Byte 0: Header
+      0x11,  // Byte 1: Length (17 + 3 = 20 bytes total)
+      0x01,  // Byte 2: Header
+      0x50,  // Byte 3: Optional PCB command ID
+      0x00,  // Byte 4: Pump / mixing valve ack
+      0x00,  // Byte 5: Alarm ack
+      0x40,  // Byte 6: Status/Control bits (0x40 = normal operation; bits 4-5 control SG Ready)
+      0xFF,  // Byte 7: Pool temp (0xFF = not connected)
+      0xFF,  // Byte 8: Buffer temp (0xFF = not connected)
+      0xE5,  // Byte 9: Fixed byte
+      0xFF,  // Byte 10: Z1 Room temp (0xFF = not connected)
+      0xFF,  // Byte 11: Z2 Room temp (0xFF = not connected)
+      0xFF,  // Byte 12: Solar temp (0xFF = not connected)
+      0xFF,  // Byte 13: Unused
+      0xEB,  // Byte 14: Demand Control (0xEB = 100%; 0x2B = minimum)
+      0xFF,  // Byte 15: Unused
+      0xFF,  // Byte 16: Unused
+      0xFF,  // Byte 17: Unused
+      0xFF,  // Byte 18: Unused
+  }};
   LoopState loop_state_{LoopState::RESTART_LOOP};
 
   // entity vectors
@@ -176,6 +217,7 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   bool receive_from_uart(uart::UARTComponent* src, std::vector<uint8_t>& buffer);
 
   void send_request();
+  void send_optional_pcb_request();
   void queue_request(const std::vector<uint8_t>& message);
   ResponseType read_response();
   static bool check_response_length(const std::vector<uint8_t>& message);

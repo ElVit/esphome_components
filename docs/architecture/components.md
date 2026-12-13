@@ -18,6 +18,8 @@ conventions are documented in `docs/architecture/protocol.md`.
 | `request_send_interval` | `250ms` | Delay between queued SET commands |
 | `log_uart_msg` | `false` | Hex dump of raw frames |
 | `report_unsupported_values` | `false` | Publish fields with unknown/unsupported values instead of skipping them |
+| `emulate_optional_pcb` | `false` | Send 20-byte Optional PCB telegram periodically (auto-enabled on `set_demand_control` / `set_demand_control_step` / `set_sg_ready_mode`) |
+| `optional_pcb_send_interval` | `1000ms` | Interval between periodic Optional PCB telegrams |
 | `update_interval` | `3s` | Polling interval inherited from `PollingComponent` |
 
 Validation rejects ESP8266 and the Arduino framework and points users to the
