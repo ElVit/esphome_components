@@ -44,8 +44,11 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
-- 2026-12-13 UART parser updated to accept and cleanly handle 20-byte Optional
-  PCB replies (`0x71 0x11 0x01 0x50 ...`) via `ResponseType::OPTIONAL_PCB`,
+- 2026-12-13 `send_request()` now waits while `receive_from_uart()` is actively
+  reading an incoming heat pump frame (`heatpump_uart_receiving_`), preventing
+  queued Optional PCB and other requests from transmitting mid-response.
+- 2026-12-13 `10e5146` UART parser updated to accept and cleanly handle 20-byte
+  Optional PCB replies (`0x71 0x11 0x01 0x50 ...`) via `ResponseType::OPTIONAL_PCB`,
   `verify_message_header`, `check_response_length`, and `write_uart_log`.
 - 2026-12-12 Optional PCB emulation (`emulate_optional_pcb`,
   `optional_pcb_send_interval`, 20-byte `0x50` telegram, `set_demand_control`

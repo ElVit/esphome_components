@@ -252,3 +252,30 @@ def test_optional_pcb_response_is_accepted_and_handled():
 
     loop_body = _function_body(source, "loop")
     assert "case ResponseType::OPTIONAL_PCB:" in loop_body
+
+
+def test_send_request_waits_for_active_heatpump_receive():
+    """TX must queue through send_request and wait while receiving from heatpump."""
+    header = _read_file(HEADER_PATH)
+    assert "std::atomic<bool> heatpump_uart_receiving_{false};" in header
+
+    source = _read_source()
+
+    send_opt_body = _function_body(source, "send_optional_pcb_request")
+    assert "this->queue_request(message);" in send_opt_body
+    assert "write_array" not in send_opt_body
+
+    receive_body = _body_after(
+        source, source.index("bool PanasonicHeatpumpComponent::receive_from_uart(")
+    )
+    assert "ReceivingGuard" in receive_body
+    assert "this->heatpump_uart_receiving_" in receive_body
+    assert "uartComp == this->parent_" in receive_body
+
+    send_body = _function_body(source, "send_request")
+    assert "millis() - request_send_time_ < this->request_send_interval_" in send_body
+    assert "this->heatpump_uart_receiving_.load(" in send_body
+    assert (
+        send_body.index("this->heatpump_uart_receiving_.load(")
+        < send_body.index("xQueueReceive")
+    )

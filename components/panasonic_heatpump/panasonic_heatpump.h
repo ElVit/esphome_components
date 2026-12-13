@@ -157,6 +157,7 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   bool report_unsupported_values_{false};
   bool emulate_optional_pcb_{false};
   std::atomic<uint32_t> last_client_request_time_{0};
+  std::atomic<bool> heatpump_uart_receiving_{false};
   uint32_t uart_client_timeout_{10000};                      // 10 sec
   static const uint32_t DEFAULT_REQUEST_SEND_INTERVAL{250};  // 250 ms
   uint32_t request_send_interval_{DEFAULT_REQUEST_SEND_INTERVAL};

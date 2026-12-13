@@ -20,6 +20,21 @@ class UARTClientAccessGuard {
  private:
   SemaphoreHandle_t mutex_;
 };
+
+class ReceivingGuard {
+ public:
+  ReceivingGuard(std::atomic<bool>* flag, bool active) : flag_(active ? flag : nullptr) {
+    if (this->flag_ != nullptr)
+      this->flag_->store(true, std::memory_order_release);
+  }
+  ~ReceivingGuard() {
+    if (this->flag_ != nullptr)
+      this->flag_->store(false, std::memory_order_release);
+  }
+
+ private:
+  std::atomic<bool>* flag_;
+};
 }  // namespace
 
 void PanasonicHeatpumpComponent::dump_config() {
@@ -259,6 +274,8 @@ bool PanasonicHeatpumpComponent::receive_from_uart(uart::UARTComponent* uartComp
     return false;
   }
 
+  ReceivingGuard rx_guard(&this->heatpump_uart_receiving_, uartComp == this->parent_);
+
   // Prepare buffer for header reading.
   // Header is 4 bytes long and first byte is already read.
   // Message may be up to 256 bytes long,
@@ -421,6 +438,11 @@ bool PanasonicHeatpumpComponent::check_response_length(const std::vector<uint8_t
 void PanasonicHeatpumpComponent::send_request() {
   if (millis() - request_send_time_ < this->request_send_interval_) {
     // wait until the interval is over
+    return;
+  }
+
+  if (this->heatpump_uart_receiving_.load(std::memory_order_acquire)) {
+    // wait until incoming message from heatpump finishes or times out
     return;
   }
 
