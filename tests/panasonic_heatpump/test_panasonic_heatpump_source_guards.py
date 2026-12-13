@@ -220,3 +220,35 @@ def test_optional_pcb_setters_validate_and_send():
     assert "PanasonicCommand::calcChecksum(message, message.size())" in send_body
     assert "this->queue_request(message);" in send_body
     assert "this->last_optional_pcb_ms_ = millis();" in send_body
+
+
+def test_optional_pcb_response_is_accepted_and_handled():
+    """UART parser must accept and cleanly handle 20-byte 0x50 Optional PCB replies."""
+    header = _read_file(HEADER_PATH)
+    assert "OPTIONAL_PCB" in _body_after(header, header.index("enum ResponseType"))
+
+    source = _read_source()
+
+    header_body = _body_after(
+        source, source.index("bool PanasonicHeatpumpComponent::verify_message_header(")
+    )
+    assert "message[3] != 0x50" in header_body
+    assert (
+        "message[3] == 0x50 && total_expected != OPTIONAL_MESSAGE_SIZE"
+        in header_body
+    )
+
+    length_body = _body_after(
+        source, source.index("bool PanasonicHeatpumpComponent::check_response_length(")
+    )
+    assert "message[3] == 0x50" in length_body
+    assert "message.size() == OPTIONAL_MESSAGE_SIZE" in length_body
+
+    read_body = _body_after(
+        source, source.index("ResponseType PanasonicHeatpumpComponent::read_response(")
+    )
+    assert "type == 0x50" in read_body
+    assert "ResponseType::OPTIONAL_PCB" in read_body
+
+    loop_body = _function_body(source, "loop")
+    assert "case ResponseType::OPTIONAL_PCB:" in loop_body

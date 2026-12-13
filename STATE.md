@@ -1,6 +1,6 @@
 # State
 
-Snapshot: 2026-12-12. Update this file at the end of every larger task.
+Snapshot: 2026-12-13. Update this file at the end of every larger task.
 
 ## Current focus
 
@@ -44,6 +44,9 @@ diagnosing a reported value or a lost connection.
 
 ## Recent changes
 
+- 2026-12-13 UART parser updated to accept and cleanly handle 20-byte Optional
+  PCB replies (`0x71 0x11 0x01 0x50 ...`) via `ResponseType::OPTIONAL_PCB`,
+  `verify_message_header`, `check_response_length`, and `write_uart_log`.
 - 2026-12-12 Optional PCB emulation (`emulate_optional_pcb`,
   `optional_pcb_send_interval`, 20-byte `0x50` telegram, `set_demand_control`
   1–100%, `set_demand_control_step` 0–4, `set_sg_ready_mode`) added to

@@ -19,12 +19,19 @@ void PanasonicHelpers::write_uart_log(UartLogDirection direction, const uint8_t*
     msgType = "initial_" + msgType;
     break;
   case 0x71:
-    msgType = "polling_" + msgType;
-    if (data[3] == 0x21)
-      msgType = "extra_" + msgType;
+    if (length >= 4 && data[3] == 0x50) {
+      msgType = "optional_pcb_" + msgType;
+    } else {
+      msgType = "polling_" + msgType;
+      if (length >= 4 && data[3] == 0x21)
+        msgType = "extra_" + msgType;
+    }
     break;
   case 0xF1:
-    msgType = "command_" + msgType;
+    if (length >= 4 && data[3] == 0x50)
+      msgType = "optional_pcb_" + msgType;
+    else
+      msgType = "command_" + msgType;
     break;
   };
 

@@ -109,6 +109,7 @@ void PanasonicHeatpumpComponent::loop() {
     case ResponseType::EXTRA:
       this->loop_state_ = LoopState::PUBLISH_EXTRA_SENSOR;
       break;
+    case ResponseType::OPTIONAL_PCB:
     default:
       this->loop_state_ = LoopState::SEND_REQUEST;
       break;
@@ -315,8 +316,9 @@ bool PanasonicHeatpumpComponent::verify_message_header(const std::vector<uint8_t
   }
 
   // Check header bytes 3 and 4
-  if ((message[2] != 0x01 && message[2] != 0x10) ||                        // 3. byte shall be 0x01 or 0x10
-      (message[3] != 0x01 && message[3] != 0x10 && message[3] != 0x21)) {  // 4. byte shall be 0x01, 0x10 or 0x21
+  if ((message[2] != 0x01 && message[2] != 0x10) ||  // 3. byte shall be 0x01 or 0x10
+      (message[3] != 0x01 && message[3] != 0x10 && message[3] != 0x21 &&
+       message[3] != 0x50)) {  // 4. byte shall be 0x01, 0x10, 0x21 or 0x50
     ESP_LOGW(TAG, "Invalid message header: 0x%s. Drop message.",
              PanasonicHelpers::byte_array_to_hex_string(message, ',').c_str());
     return false;
@@ -328,6 +330,12 @@ bool PanasonicHeatpumpComponent::verify_message_header(const std::vector<uint8_t
   size_t total_expected = message[1] + 3;
   if (total_expected < 6 || total_expected > RESPONSE_MSG_SIZE) {
     ESP_LOGW(TAG, "Invalid message length byte: 0x%02X (total_expected=%zu). Drop message.", message[1],
+             total_expected);
+    return false;
+  }
+
+  if (message[3] == 0x50 && total_expected != OPTIONAL_MESSAGE_SIZE) {
+    ESP_LOGW(TAG, "Invalid optional PCB message length byte: 0x%02X (total_expected=%zu). Drop message.", message[1],
              total_expected);
     return false;
   }
@@ -376,6 +384,9 @@ ResponseType PanasonicHeatpumpComponent::read_response() {
   } else if (type == 0x21) {
     responseType = ResponseType::EXTRA;
     this->heatpump_extra_message_ = std::move(*message);
+  } else if (type == 0x50) {
+    ESP_LOGD(TAG, "Received optional PCB response");
+    responseType = ResponseType::OPTIONAL_PCB;
   } else {
     ESP_LOGW(TAG, "Unknown response type in byte 3: 0x%02X", type);
     responseType = ResponseType::UNKNOWN;
@@ -388,8 +399,18 @@ ResponseType PanasonicHeatpumpComponent::read_response() {
 bool PanasonicHeatpumpComponent::check_response_length(const std::vector<uint8_t>& message) {
   // Read response message:
   // format:          0x71 [payload_length] 0x01 [0x10 || 0x21] [[TOP0 - TOP114] ...] 0x00 [checksum]
+  //                  0x71 0x11             0x01 0x50           [15 optional PCB bytes] [checksum]
   // payload_length:  payload_length + 3 = packet_length
   // checksum:        if (sum(all bytes) & 0xFF == 0) ==> valid packet
+  if (message.size() >= HEADER_SIZE && message[3] == 0x50) {
+    if (message.size() == OPTIONAL_MESSAGE_SIZE)
+      return true;
+
+    ESP_LOGW(TAG, "Optional PCB response length mismatch: received %zu - expected %u", message.size(),
+             OPTIONAL_MESSAGE_SIZE);
+    return false;
+  }
+
   if (message.size() == RESPONSE_MSG_SIZE)
     return true;
 

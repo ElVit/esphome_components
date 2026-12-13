@@ -52,6 +52,7 @@ enum ResponseType : uint8_t {
   UNKNOWN,
   STANDARD,
   EXTRA,
+  OPTIONAL_PCB,
 };
 
 class PanasonicHeatpumpEntity {

@@ -34,16 +34,19 @@ Documented in the comment at `panasonic_heatpump.cpp:386-389`:
 
 Validation happens in two stages:
 
-1. **Task** (`receive_from_uart`, `panasonic_heatpump.cpp:226-347`)
-   - start byte ∈ {`0x31`, `0x71`, `0xF1`} (`:253`)
-   - `message[2]` ∈ {`0x01`, `0x10`}, `message[3]` ∈ {`0x01`, `0x10`, `0x21`}
-     (`:315-316`)
+1. **Task** (`receive_from_uart`, `panasonic_heatpump.cpp:229-358`)
+   - start byte ∈ {`0x31`, `0x71`, `0xF1`} (`:256`)
+   - `message[2]` ∈ {`0x01`, `0x10`}, `message[3]` ∈ {`0x01`, `0x10`, `0x21`, `0x50`}
+     (`:319-321`)
    - `total_expected = message[1] + 3` must be in `[6, 203]` — this is what
-     prevents an underflow while reading the body (`:325-330`)
-   - checksum: the sum of **all** bytes as `uint8_t` must be `0` (`:335-347`)
-2. **Loop** (`check_response_length`, `panasonic_heatpump.cpp:390`): the frame
-   must be **exactly** 203 bytes. This is the only length guarantee the entity
-   adapters rely on — they check `data.empty()` and nothing else.
+     prevents an underflow while reading the body (`:330-335`), and for `0x50`
+     frames `total_expected` must equal `OPTIONAL_MESSAGE_SIZE` (`20`, `:337`)
+   - checksum: the sum of **all** bytes as `uint8_t` must be `0` (`:346-358`)
+2. **Loop** (`check_response_length`, `panasonic_heatpump.cpp:399-419`): `0x50`
+   frames must be **exactly** 20 bytes (`OPTIONAL_MESSAGE_SIZE`); all other
+   responses must be **exactly** 203 bytes (`RESPONSE_MSG_SIZE`). This is the
+   only length guarantee the entity adapters rely on — they check
+   `data.empty()` and nothing else.
 
 ### Message type (byte 3)
 
@@ -51,7 +54,8 @@ Validation happens in two stages:
 | --- | --- | --- |
 | `0x10` STANDARD | `heatpump_default_message_` | all eight platform categories (`:118-171`) |
 | `0x21` EXTRA | `heatpump_extra_message_` | `extra_sensors_` only, the `xtop*` sensors (`:166-171`) |
-| anything else | discarded with `ESP_LOGW` (`:377`) | — |
+| `0x50` OPTIONAL_PCB | — (acknowledged at `ESP_LOGD`, no entity publishing) | — |
+| anything else | discarded with `ESP_LOGW` (`:391`) | — |
 
 `verify_message_header` accepts `0x01` at byte 3, `read_response` does not:
 such a frame passes the header check and is then dropped as unknown (`:316` vs.
