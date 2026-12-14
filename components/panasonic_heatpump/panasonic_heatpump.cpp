@@ -417,8 +417,11 @@ void PanasonicHeatpumpComponent::send_request() {
 }
 
 void PanasonicHeatpumpComponent::set_command_high_nibble(const uint8_t value, const uint8_t index) {
-  // Guard: check if heatpump_default_message_ has been received and index is valid
-  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index) {
+  // Guard: the response must contain the byte for the read-modify-write, and
+  // the index must stay inside the shorter command frame. Its last byte is the
+  // checksum, which is written by calcChecksum() below.
+  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index ||
+      index >= DATA_MESSAGE_SIZE - 1) {
     ESP_LOGW(TAG, "Cannot set high nibble: heatpump_default_message_ not available or index %u out of range", index);
     return;
   }
@@ -438,8 +441,11 @@ void PanasonicHeatpumpComponent::set_command_high_nibble(const uint8_t value, co
 }
 
 void PanasonicHeatpumpComponent::set_command_low_nibble(const uint8_t value, const uint8_t index) {
-  // Guard: check if heatpump_default_message_ has been received and index is valid
-  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index) {
+  // Guard: the response must contain the byte for the read-modify-write, and
+  // the index must stay inside the shorter command frame. Its last byte is the
+  // checksum, which is written by calcChecksum() below.
+  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index ||
+      index >= DATA_MESSAGE_SIZE - 1) {
     ESP_LOGW(TAG, "Cannot set low nibble: heatpump_default_message_ not available or index %u out of range", index);
     return;
   }
@@ -459,8 +465,11 @@ void PanasonicHeatpumpComponent::set_command_low_nibble(const uint8_t value, con
 }
 
 void PanasonicHeatpumpComponent::set_command_byte(const uint8_t value, const uint8_t index) {
-  // Guard: check if heatpump_default_message_ has been received and index is valid
-  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index) {
+  // Guard: a response must have been received, and the index must stay inside
+  // the command frame. Its last byte is the checksum, which is written by
+  // calcChecksum() below.
+  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index ||
+      index >= DATA_MESSAGE_SIZE - 1) {
     ESP_LOGW(TAG, "Cannot set byte: heatpump_default_message_ not available or index %u out of range", index);
     return;
   }
@@ -478,8 +487,11 @@ void PanasonicHeatpumpComponent::set_command_byte(const uint8_t value, const uin
 }
 
 void PanasonicHeatpumpComponent::set_command_curve(const uint8_t value, const uint8_t index) {
-  // Guard: check if heatpump_default_message_ has been received and index is valid
-  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index) {
+  // Guard: the response must contain the curve bytes for the read-modify-write,
+  // and the index must stay inside the shorter command frame. Its last byte is
+  // the checksum, which is written by calcChecksum() below.
+  if (this->heatpump_default_message_.empty() || this->heatpump_default_message_.size() <= index ||
+      index >= DATA_MESSAGE_SIZE - 1) {
     ESP_LOGW(TAG, "Cannot set curve: heatpump_default_message_ not available or index %u out of range", index);
     return;
   }

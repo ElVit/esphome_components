@@ -24,6 +24,8 @@ argument-hint: "Optionally provide a title, base branch, or draft preference"
 
 Do not commit, stage, or push changes unless the user explicitly asks. If asked to commit specific files, stage only those paths and leave unrelated local changes untouched. A local commit is not part of PR content until it is present on the remote.
 
+**Never merge a pull request.** Do not call a merge tool, `gh pr merge`, or enable auto-merge, regardless of review state, approvals, or CI being green. Merging is reserved for a human: after creating or updating a PR, report the URL, number, and open state, then stop.
+
 ## MCP Setup and Troubleshooting
 
 Configure the GitHub MCP server in the active VS Code MCP configuration for the user's environment. This may be a workspace or user-level configuration; do not assume a particular file path. The HTTP endpoint for GitHub's hosted MCP server is:

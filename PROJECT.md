@@ -40,8 +40,10 @@ external_components:
 | `panasonic_heatpump` | Panasonic CN-CNT, 9600 baud 8E1, 203-byte frames | ESP32 + ESP-IDF only | Threaded UART handling, ~200 TOP telemetry fields, writable SET commands, optional CZ-TAW1 UART proxy |
 | `maidesite_desk` | Maidesite desk UART, 9600 baud | ESP32/ESP8266, ESP-IDF and Arduino | Height sensors, movement buttons, memory positions, height numbers |
 
-Detailed per-component structure: `docs/architecture/components.md`.
-Wire format and byte offsets: `docs/architecture/protocol.md`.
+Per-component structure and architecture: `docs/panasonic/` (heat pump) and
+`docs/maidesite/` (desk); the general component primer is
+`docs/architecture/README.md`.
+Wire format and byte offsets: `docs/panasonic/protocol.md`.
 
 Per-model field availability is documented in
 `components/panasonic_heatpump/README.md` and the Heishamon Decode spreadsheet.
@@ -54,7 +56,7 @@ not provide report unknown rather than a plausible-looking value.
 | --- | --- | --- |
 | Context | `AGENTS.md`, `PROJECT.md`, `STATE.md` | working rules, stable facts, current focus |
 | Procedure | `.agents/skills/`, `.opencode/commands/` | how to perform recurring tasks |
-| Reference | `docs/` (`architecture/`, `development/`, `decisions/`, `triage/`, `analysis/`) | detail, looked up on demand |
+| Reference | `docs/` (`architecture/`, `panasonic/`, `maidesite/`, `development/`, `decisions/`, `analysis/`) | detail, looked up on demand |
 
 Rules of thumb: one source of truth per fact, links instead of copies, `STATE.md`
 holds pointers. See the documentation map in `AGENTS.md` and the full table in
@@ -69,13 +71,14 @@ pump component decodes a fixed 203-byte response into typed values, publishes
 them to ESPHome entities through a shared `PanasonicHeatpumpEntity` base class,
 and sends queued commands in a state machine between polling cycles. Entity
 platforms are thin adapters; protocol knowledge lives in `decode.*` and
-`commands.*`. Read `docs/architecture/overview.md` before changing data flow.
+`commands.*`. Read the matching component architecture under
+`docs/panasonic/` or `docs/maidesite/` before changing data flow.
 
 ## Dependencies
 
 Runtime: ESPHome core, `uart`, ESP-IDF (heat pump) or ESP-IDF/Arduino (desk).
 Development: Python 3.12, pytest, ESPHome, clang-format, black, flake8.
-Full list and version policy: `docs/architecture/dependencies.md`.
+Tooling versions: `docs/development/testing.md`.
 
 ## Key decisions
 

@@ -13,13 +13,30 @@ pip install -r tests/requirements.txt
 Requires Python >= 3.12 for current ESPHome releases. Integration tests compile
 firmware and therefore need network access on first run.
 
+## Tooling
+
+| Tool | Purpose | Version policy |
+| --- | --- | --- |
+| pytest + pytest-cov + pytest-timeout | unit and integration tests | `tests/requirements.txt` |
+| ESPHome | config validation, firmware builds | latest in CI (`pip install --upgrade esphome`) |
+| clang-format | C++ formatting gate | distro package in CI, style from `.clang-format` |
+| black, flake8 | Python formatting and fatal lint | latest in CI; config in `.flake8` |
+
+Local setup: `pip install -r tests/requirements.txt`. CI additionally installs
+`black`, `flake8`, `pylint` and the latest ESPHome.
+
 ## Suites
 
 | Path | Type | Speed | Purpose |
 | --- | --- | --- | --- |
 | `tests/<component>/test_<component>_unit.py` | unit | fast | Schema shape, metadata, platform imports, code generation |
+| `tests/<component>/test_<component>_source_guards.py` | source | fast | Guards and policies that must not be dropped from the C++ sources |
+| `tests/<component>/test_<component>_entity_ids.py` | source | fast | Positional identity: `TYPES` order vs. the C++ `*Ids` enums |
 | `tests/<component>/test_<component>_integration.py` | integration | slow | `esphome config` validation and compile checks |
 | `tests/<component>/test_<component>_*.yaml` | fixtures | — | Board-specific configurations |
+
+The two `source` suites import nothing from ESPHome; they only read the
+component sources, so they run on a bare interpreter.
 
 ## Commands
 

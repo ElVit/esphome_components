@@ -354,6 +354,12 @@ void PanasonicHeatpumpNumber::publish_new_state(const std::vector<uint8_t>& data
     return;
   };
 
+  if (!this->parent_->get_report_unsupported_values() && is_unsupported_temperature(new_state)) {
+    // ADR-006: a number has no unknown state, so keep the last known value
+    // instead of publishing a sentinel such as -128 °C.
+    return;
+  }
+
   this->publish_state(new_state);
 }
 }  // namespace panasonic_heatpump

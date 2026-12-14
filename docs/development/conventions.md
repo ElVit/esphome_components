@@ -6,45 +6,24 @@ exist because a silent failure already happened once.
 
 ## 1. Entity identity is positional
 
-For `panasonic_heatpump` the order of keys is load-bearing in three places:
+Wherever a schema key list is consumed by position — schema list, C++ enum and
+`switch (this->id_)` cases — the order is load-bearing. **Reordering one list
+without the others silently routes entities to the wrong decode case** — no
+compiler error, no test failure today.
 
-1. the `TYPES` list in `<platform>/__init__.py`,
-2. the `enum …Ids` in `<platform>/panasonic_heatpump_<platform>.h`,
-3. the `switch (this->id_)` cases in the adapter `.cpp`.
-
-`to_code()` does `for index, key in enumerate(TYPES)` and calls
-`var.set_id(index)`; the C++ switch interprets that index as the enum value.
-**Reordering one list without the others silently routes entities to the wrong
-decode case** — no compiler error, no test failure today.
-
-- Adding a key: append at the end of all three lists (see the
-  `panasonic-heatpump-entities` skill).
-- The same positional coupling applies to `CONF_SELECTS` (select option lists)
-  and to the desk's `CONF_NUMBERS`.
-- A test that parses the headers and compares them with `TYPES` is on the
-  backlog (`docs/analysis/2026-12-repo-review.md`, improvement 2); until it
-  exists, re-check all three lists by hand.
+- Adding a key: append at the end of all coupled lists (see the matching
+  component skill).
+- Applies to the desk's `CONF_NUMBERS`.
+- For `panasonic_heatpump` the full rule, the eight-platform test and the
+  `CONF_SELECTS` coupling are in `docs/panasonic/conventions.md` §1.
 
 ## 2. Unknown and unsupported values
 
-ADR-005 defines the policy: entities stay model-independent, unavailable values
-read `unknown` instead of a plausible-looking number.
-
-| Platform | Behavior | Source |
-| --- | --- | --- |
-| `sensor` | out-of-range → `publish_state(NAN)`, unless `report_unsupported_values: true` | `sensor/panasonic_heatpump_sensor.cpp:870` |
-| `text_sensor` | `UNDEFINED` → `"unknown"`, ignores the flag by design | `text_sensor/panasonic_heatpump_text_sensor.cpp:192` |
-| `select` | `UNDEFINED` → publish nothing (state stays) | `select/panasonic_heatpump_select.cpp:158` |
-| `binary_sensor` | cannot distinguish unset from `false`, publishes raw | ADR-005 |
-| `number`, `climate`, `water_heater` | **no filter today** — raw values reach the entity | review finding B15, open |
-
-Rules:
-
-- Never "fix" a missing value in the decoder before checking the model matrix
-  in `components/panasonic_heatpump/README.md` and the raw frame.
-- Do not add a fourth strategy. Extending the policy to
-  `number`/`climate`/`water_heater` is backlog item 3; do it by generalizing
-  the existing flag, not by adding per-platform logic.
+Every component needs an explicit policy for fields the device does not
+provide: publish unknown where ESPHome has such a state, keep the last value
+where it does not — never a plausible-looking sentinel. The heat pump policy
+(ADR-005, ADR-006) and its detection helpers are in
+`docs/panasonic/conventions.md` §2.
 
 ## 3. The main loop must not block
 
@@ -63,10 +42,8 @@ Rules:
   heat pump that is `check_response_length()` (exactly 203 bytes); for the desk
   there is **no** guarantee today (review B21) — check `message.size()` before
   indexing in `decode_response`.
-- SET indices are bounded by the **command** frame (111 bytes), not by the
-  response (203) — review B1.
-- Protocol rules, offsets and magic bytes live in
-  `docs/architecture/protocol.md`; update that file when one changes.
+- Protocol rules, offsets and magic bytes live with the component: for the
+  heat pump in `docs/panasonic/protocol.md`; update that file when one changes.
 
 ## 5. Logging
 
@@ -74,8 +51,6 @@ Rules:
   something the user can act on. No rate-unlimited warnings on a per-byte path
   (review B4).
 - Raw frame dumps only behind `log_uart_msg`.
-- Hex logging goes through `PanasonicHelpers::write_uart_log`
-  (`helpers.cpp`), not a private copy per component.
 
 ## 6. Naming and style
 
@@ -96,8 +71,7 @@ Rules:
   **without** the usual `_id` suffix, because `MULTICONF` is enabled. Document
   it when you touch the schema (undocumented today).
 - Every user-visible config or entity change updates
-  `components/<name>/README.md` and, if it changes behavior, the version
-  constant `PANASONIC_HEATPUMP_VERSION`.
+  `components/<name>/README.md`.
 
 ## 8. Tests
 
@@ -117,12 +91,14 @@ One source of truth per fact:
 | Fact | Lives in |
 | --- | --- |
 | Test commands, CI matrix | `docs/development/testing.md` |
-| Frame format, offsets, checksum | `docs/architecture/protocol.md` |
+| Heat pump detail (data flow, wiring, invariants, debugging) | `docs/panasonic/` |
+| Frame format, offsets, checksum | `docs/panasonic/protocol.md` |
 | Model/field availability | `components/panasonic_heatpump/README.md` + Decode spreadsheet |
-| Open issues and recurring symptoms | `docs/triage/issues.md` |
+| Open issues and recurring symptoms | `docs/panasonic/issues.md` |
 | Why the architecture is like this | `docs/decisions/ADR-*.md` |
 | Point-in-time reviews | `docs/analysis/*.md` |
 | Current focus and open tasks | `STATE.md` (links, no copies) |
+| Tag naming and release body format | `.agents/skills/create-release/SKILL.md` |
 
 `prototypes/` is frozen exploratory material: it may name helpers and files
 that no longer exist. Never treat it as current documentation.

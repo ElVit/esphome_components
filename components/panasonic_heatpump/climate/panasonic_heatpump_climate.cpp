@@ -97,34 +97,36 @@ void PanasonicHeatpumpClimate::publish_new_state(const std::vector<uint8_t>& dat
   float new_target_temp_heat = this->target_temperature_high;
   float new_target_temp_cool = this->target_temperature_low;
   float new_current_temp = this->current_temperature;
+  const bool report_raw = this->parent_->get_report_unsupported_values();
 
   new_mode = this->getClimateMode(data[6]);  // set9
   switch (this->id_) {
   case ClimateIds::CONF_CLIMATE_TANK:
-    new_target_temp_heat = PanasonicDecode::getByteMinus128(data[42]);  // set11
-    new_current_temp = PanasonicDecode::getByteMinus128(data[141]);     // top10
+    new_target_temp_heat = checked_temperature(PanasonicDecode::getByteMinus128(data[42]), report_raw);  // set11
+    new_current_temp = checked_temperature(PanasonicDecode::getByteMinus128(data[141]), report_raw);     // top10
     break;
   case ClimateIds::CONF_CLIMATE_ZONE1:
-    new_target_temp_heat = PanasonicDecode::getByteMinus128(data[38]);  // set5
-    new_target_temp_cool = PanasonicDecode::getByteMinus128(data[39]);  // set6
-    new_current_temp = PanasonicDecode::getByteMinus128(data[139]);     // top56
+    new_target_temp_heat = checked_temperature(PanasonicDecode::getByteMinus128(data[38]), report_raw);  // set5
+    new_target_temp_cool = checked_temperature(PanasonicDecode::getByteMinus128(data[39]), report_raw);  // set6
+    new_current_temp = checked_temperature(PanasonicDecode::getByteMinus128(data[139]), report_raw);     // top56
     break;
   case ClimateIds::CONF_CLIMATE_ZONE2:
-    new_target_temp_heat = PanasonicDecode::getByteMinus128(data[40]);  // set7
-    new_target_temp_cool = PanasonicDecode::getByteMinus128(data[41]);  // set8
-    new_current_temp = PanasonicDecode::getByteMinus128(data[140]);     // top57
+    new_target_temp_heat = checked_temperature(PanasonicDecode::getByteMinus128(data[40]), report_raw);  // set7
+    new_target_temp_cool = checked_temperature(PanasonicDecode::getByteMinus128(data[41]), report_raw);  // set8
+    new_current_temp = checked_temperature(PanasonicDecode::getByteMinus128(data[140]), report_raw);     // top57
     break;
   default:
     return;
   };
 
   if (!this->get_traits().has_feature_flags(climate::CLIMATE_REQUIRES_TWO_POINT_TARGET_TEMPERATURE) &&
-      this->mode == new_mode && this->target_temperature == new_target_temp_heat &&
-      this->current_temperature == new_current_temp)
+      this->mode == new_mode && same_temperature(this->target_temperature, new_target_temp_heat) &&
+      same_temperature(this->current_temperature, new_current_temp))
     return;
   if (this->get_traits().has_feature_flags(climate::CLIMATE_REQUIRES_TWO_POINT_TARGET_TEMPERATURE) &&
-      this->mode == new_mode && this->target_temperature_high == new_target_temp_heat &&
-      this->target_temperature_low == new_target_temp_cool && this->current_temperature == new_current_temp)
+      this->mode == new_mode && same_temperature(this->target_temperature_high, new_target_temp_heat) &&
+      same_temperature(this->target_temperature_low, new_target_temp_cool) &&
+      same_temperature(this->current_temperature, new_current_temp))
     return;
 
   if (new_mode != 0xFF)

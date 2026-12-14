@@ -1,13 +1,11 @@
-# Components
-
-## panasonic_heatpump
+# Panasonic Heat Pump — Component Details
 
 Path: `components/panasonic_heatpump/`
 
 Controls a Panasonic Aquarea heat pump over the CN-CNT service port, the same
 physical protocol HeishaMon uses. Frames are 203 bytes at 9600 baud, 8 data bits,
 even parity, 1 stop bit. The frame layout, checksum rules and SET index
-conventions are documented in `docs/architecture/protocol.md`.
+conventions are documented in `docs/panasonic/protocol.md`.
 
 ### Configuration
 
@@ -17,7 +15,7 @@ conventions are documented in `docs/architecture/protocol.md`.
 | `uart_client_timeout` | `10000ms` | Timeout for the pass-through UART |
 | `request_send_interval` | `250ms` | Delay between queued SET commands |
 | `log_uart_msg` | `false` | Hex dump of raw frames |
-| `report_unsupported_values` | `false` | Publish fields with unknown/unsupported values instead of skipping them |
+| `report_unsupported_values` | `false` | Publish raw sentinels instead of unknown for sensor, number, climate and water_heater (ADR-005, ADR-006) |
 | `update_interval` | `3s` | Polling interval inherited from `PollingComponent` |
 
 Validation rejects ESP8266 and the Arduino framework and points users to the
@@ -58,7 +56,7 @@ Heishamon Decode spreadsheet. Consequences:
 - Some K/L/M pumps report power values in XTOP instead of TOP.
 
 Do not "fix" a missing value in the decoder before checking the model matrix and
-the raw frame (see `docs/development/debugging.md`).
+the raw frame (see `docs/panasonic/debugging.md`).
 
 ### Protocol sources
 
@@ -66,37 +64,8 @@ HeishaMon is the reference for IDs, offsets and scaling (ADR-002). The component
 IDs must stay aligned with HeishaMon numbering; `panasonic-heishamon-sync`
 describes the comparison and the decode sheet workflow.
 
-## maidesite_desk
+## Related documents
 
-Path: `components/maidesite_desk/`
-
-Controls a Maidesite standing desk over UART at 9600 baud.
-
-### Configuration
-
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `log_uart_msg` | `false` | Hex dump of raw frames |
-
-No platform restriction: works with ESP-IDF and Arduino, ESP32 and ESP8266.
-
-### Entities
-
-| Platform | Entities |
-| --- | --- |
-| `sensor` | `height_abs`, `height_pct`, `height_min`, `height_max`, and four memory positions (`unit` is in the schema but never publishes — review B25) |
-| `button` | `step_up`, `step_down`, `stop`, `goto_max`, `goto_min`, four `goto_m*`, four `save_m*` |
-| `number` | `height_abs`, `height_pct` |
-
-### Code map
-
-`maidesite_desk.h/.cpp` holds the request/response parser and the public
-action methods usable from lambdas (`request_*`, `step_up`, `goto_height`, ...).
-Platform adapters in `sensor/`, `button/`, `number/` are thin wrappers.
-
-## Shared conventions
-
-- Public C++ methods used in lambdas are documented in the class header.
-- Python schemas use constants for option names (`CONF_*`).
-- Components are `MULTICONF = True` and declare `DEPENDENCIES = ["uart"]`.
-- Code owners: `@elvit`.
+- `docs/panasonic/overview.md` — data flow and threading
+- `docs/panasonic/conventions.md` — heat-pump invariants
+- `docs/panasonic/debugging.md` — symptom → cause

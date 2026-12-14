@@ -13,8 +13,9 @@ ESPHome external components by ElVit, consumed by users through
 ## Session start
 
 1. Read `STATE.md` for the current focus, open tasks, and last changes.
-2. Consult `PROJECT.md` before planning; open `docs/architecture/overview.md`
-   when the task touches data flow, threading, or more than one component.
+2. Consult `PROJECT.md` before planning; open the matching component
+   architecture under `docs/panasonic/` or `docs/maidesite/` when the task
+   touches data flow, threading, or more than one platform.
 3. Check `git status` and `git log --oneline -5` before editing, so user work in
    progress is not overwritten.
 4. Only then start the task. Do not open with a broad repository sweep; the map
@@ -32,14 +33,14 @@ Three layers, loaded differently:
 
 | Question | Read |
 | --- | --- |
-| How does data flow, which thread publishes? | `docs/architecture/overview.md` |
-| Which file owns what, how are entities wired? | `docs/architecture/components.md` |
-| Frame layout, byte offset, checksum, SET index? | `docs/architecture/protocol.md` |
+| How does data flow, which thread publishes? | `docs/panasonic/overview.md`; desk: `docs/maidesite/overview.md` |
+| Which file owns what, how are entities wired? | `docs/panasonic/components.md`; desk: `docs/maidesite/components.md` |
+| Frame layout, byte offset, checksum, SET index? | `docs/panasonic/protocol.md` |
 | Test commands, CI matrix? | `docs/development/testing.md` |
-| Symptom → known cause? | `docs/development/debugging.md` |
-| Invariants (positional IDs, unknown values, no `delay()`)? | `docs/development/conventions.md` |
+| Symptom → known cause? | `docs/development/debugging.md`; heat pump: `docs/panasonic/debugging.md` |
+| Invariants (positional IDs, unknown values, no `delay()`)? | `docs/development/conventions.md`; heat pump: `docs/panasonic/conventions.md` |
 | Why is it built this way? | `docs/decisions/ADR-*.md` |
-| What do the GitHub issues teach us? | `docs/triage/issues.md` |
+| What do the GitHub issues teach us? | `docs/panasonic/issues.md` |
 | What did a past review find? | `docs/analysis/*.md` |
 | Which TOP/SET exists on my model? | `components/panasonic_heatpump/README.md` + Decode spreadsheet |
 
@@ -60,10 +61,12 @@ tests/<name>/               per-component pytest suites + ESPHome test YAML
 example_<name>.yaml         user-facing examples at repository root
 prototypes/                 exploratory protocol notes, frozen reference (read-only)
 docs/
-  architecture/             overview, components, protocol, dependencies
+  architecture/             general component primer (README)
+  panasonic/                heat pump: overview, components, conventions,
+                            debugging, protocol, issues
+  maidesite/                desk: overview, components
   decisions/                ADR-*
   development/              testing, debugging, conventions
-  triage/                   issue watch
   analysis/                 point-in-time repository reviews
 .agents/skills/             project skills (HeishaMon sync, entity workflow, ...)
 .opencode/                  agents and commands for this repository
@@ -100,6 +103,9 @@ report which commands ran and which were skipped.
 
 - Follow `.agents/skills/git-commit-messages/SKILL.md`: never commit, amend,
   push, or tag unless the user explicitly asks in the current conversation.
+- **Never merge a pull request** — not with the GitHub API/MCP, not with
+  `gh pr merge`, not by enabling auto-merge. Merging is a human decision: after
+  creating or updating a PR, stop and report the URL and the open state.
 - Prefer creating new branches from `main`; another branch is allowed with a
   stated reason (stacked work, follow-up on an unreleased branch). **Whichever
   base you use must be up to date first:** `git fetch origin`, fast-forward the
@@ -118,7 +124,8 @@ report which commands ran and which were skipped.
   - `panasonic-heatpump-entities` for adding or changing heat pump entities
   - `panasonic-heishamon-sync` for upstream HeishaMon comparisons
   - `panasonic-heatpump-issue-analysis` for issue triage
-  - `create-pull-request`, `git-branch-names` for Git workflow
+  - `create-pull-request`, `create-release`, `git-branch-names` for Git workflow
+    and releases
 - Before diagnosing a missing, zero, or implausible heat pump value, check the
   model-support table in `components/panasonic_heatpump/README.md`: not every
   TOP/SET exists on every series, and some values moved to XTOP on newer models.
@@ -146,10 +153,11 @@ in a new session to get a short briefing from the project memory.
 | `AGENTS.md` | Working rules for this repository | The workflow itself changes |
 | `PROJECT.md` | Stable knowledge: goals, components, architecture, dependencies | The project structure or scope changes |
 | `STATE.md` | Volatile knowledge: focus, open tasks, recent changes | At the end of every larger task |
-| `docs/architecture/*` | Detailed design: data flow, byte protocol, dependencies | A design or protocol change alters the described flow |
+| `docs/architecture/README.md` | General component primer (ESPHome external components) | The external-components pattern changes |
+| `docs/panasonic/*` | Heat pump detail: data flow, wiring, invariants, protocol, issue watch | A heat-pump design or protocol change alters the described flow |
+| `docs/maidesite/*` | Desk detail: data flow, wiring | A desk design change alters the described flow |
 | `docs/decisions/*` | Architecture Decision Records | A decision is made that future work must respect |
 | `docs/development/*` | Testing, debugging, conventions | The tooling, test setup, or invariants change |
-| `docs/triage/*` | Issue watch: recurring symptoms and causes | An issue changes the project's understanding |
 | `docs/analysis/*` | Point-in-time repository reviews | A new review is written; never edited retroactively |
 
 Keep these files short and factual. Prefer links and tables over prose. Never
