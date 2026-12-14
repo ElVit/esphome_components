@@ -32,7 +32,7 @@ Check these before diagnosing anything new.
 1. Read the issue with the `panasonic-heatpump-issue-analysis` skill.
 2. Before blaming the decoder: model matrix (`components/panasonic_heatpump/
    README.md`) → raw frame (`log_uart_msg: true`) → protocol rule
-   (`docs/architecture/protocol.md`).
+   (`docs/panasonic/protocol.md`).
 3. Search this file for the symptom; add a row when a new recurring cause is
    confirmed.
 4. Turn confirmed knowledge into `docs/development/debugging.md` (symptom →

@@ -1,22 +1,24 @@
 # State
 
-Snapshot: 2026-12-10. Update this file at the end of every larger task.
+Snapshot: 2026-12-14. Update this file at the end of every larger task.
 
 ## Current focus
 
 On `fix/panasonic-setter-guard` (off `main` `1688951`): review items 1–3 are
-done. B1 command-frame guard `a188833`, entity-ID invariant test `bbaf2ff`, and
-the ADR-006 unknown-value policy for writable entities `5d63587` plus the
-`0.0.12` bump `3581658`. The branch is not pushed and has no pull request yet.
+done, the branch is pushed at `af4d6f0` and open as PR #50
+(<https://github.com/ElVit/esphome_components/pull/50>), CI green (13/13,
+including the first compile of the ADR-006 publish paths). On top of that, the
+docs restructure is implemented but not committed: multi-component `README.md`
+and the Panasonic-only docs moved to `docs/panasonic/` (`protocol.md`,
+`issues.md`). A human merges it. `main` itself is released as `0.0.11`.
 
 ## Open tasks
 
-- [ ] Push `fix/panasonic-setter-guard` and open a pull request (a human merges).
-- [ ] Verify the ADR-006 C++ change on real hardware or in CI — no local
-      firmware build was possible, so the new publish paths are unverified.
+- [ ] PR #50: have the restructure commit reviewed and merged by a human. CI
+      was green at `af4d6f0` (13/13); docs-only changes on top need a re-run.
 - [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
       model does not provide them (K/L only). Decide: README model table or
-      per-model hiding. See `docs/triage/issues.md`.
+      per-model hiding. See `docs/panasonic/issues.md`.
 - [ ] Sync new HeishaMon TOP/XTOP/SET definitions and models with upstream
       (`panasonic-heishamon-sync`). Last sync: models 73-90, TOP170-198,
       SET47-55 (commit `1f4896d`).
@@ -27,7 +29,7 @@ the ADR-006 unknown-value policy for writable entities `5d63587` plus the
 
 ## Issue watch
 
-[`docs/triage/issues.md`](docs/triage/issues.md): 1 open, 14 closed
+[`docs/panasonic/issues.md`](docs/panasonic/issues.md): 1 open, 14 closed
 (2026-12-08), recurring symptoms and causes, triage checklist. Read it before
 diagnosing a reported value or a lost connection.
 
@@ -62,10 +64,22 @@ diagnosing a reported value or a lost connection.
   C++ `*Ids` enums, duplicate keys, `CONF_SELECTS` length); `ef753da` docs.
 - 2026-12-10 ADR-006: shared `is_unsupported_temperature`/`checked_temperature`/
   `same_temperature` helpers; number keeps its last value, climate and water
-  heater publish `NAN` (`5d63587`), version `0.0.12` (`3581658`).
+  heater publish `NAN` (`5d63587`), version `0.0.12` (`3581658`), docs
+  (`af4d6f0`).
+- 2026-12-10 release `0.0.11` published on `main` `1688951` (tag `0.0.11`,
+  title `v0.0.11`, latest) and PR #50 opened for the three review items. The
+  release procedure is now recorded in `.agents/skills/create-release/`.
+- 2026-12-14 docs restructure (not yet committed): multi-component `README.md`
+  (intro, per-component sections, grouped documentation links) and the
+  Panasonic-only docs moved to `docs/panasonic/` (`protocol.md` from
+  `docs/architecture/`, `issues.md` from `docs/triage/`, plus a documentation
+  index `docs/panasonic/README.md` linked from the component section);
+  `debugging.md` and the analysis stay repo-wide. All references updated
+  (`AGENTS.md` map, `PROJECT.md`, `conventions.md`, `overview.md`,
+  `components.md`, `.opencode/commands/`).
 
 ## Next step
 
-Push the branch and open a pull request for `fix/panasonic-setter-guard`; a
-human merges it. Then run the firmware build in CI, and continue with the
+Commit the docs restructure on top of PR #50 (needs an explicit user
+instruction), re-run CI, and have a human merge. Then continue with the
 CI/pytest cleanup (B32, B33) or the desk hardening items from the review.

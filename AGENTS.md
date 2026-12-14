@@ -34,12 +34,12 @@ Three layers, loaded differently:
 | --- | --- |
 | How does data flow, which thread publishes? | `docs/architecture/overview.md` |
 | Which file owns what, how are entities wired? | `docs/architecture/components.md` |
-| Frame layout, byte offset, checksum, SET index? | `docs/architecture/protocol.md` |
+| Frame layout, byte offset, checksum, SET index? | `docs/panasonic/protocol.md` |
 | Test commands, CI matrix? | `docs/development/testing.md` |
 | Symptom → known cause? | `docs/development/debugging.md` |
 | Invariants (positional IDs, unknown values, no `delay()`)? | `docs/development/conventions.md` |
 | Why is it built this way? | `docs/decisions/ADR-*.md` |
-| What do the GitHub issues teach us? | `docs/triage/issues.md` |
+| What do the GitHub issues teach us? | `docs/panasonic/issues.md` |
 | What did a past review find? | `docs/analysis/*.md` |
 | Which TOP/SET exists on my model? | `components/panasonic_heatpump/README.md` + Decode spreadsheet |
 
@@ -121,7 +121,8 @@ report which commands ran and which were skipped.
   - `panasonic-heatpump-entities` for adding or changing heat pump entities
   - `panasonic-heishamon-sync` for upstream HeishaMon comparisons
   - `panasonic-heatpump-issue-analysis` for issue triage
-  - `create-pull-request`, `git-branch-names` for Git workflow
+  - `create-pull-request`, `create-release`, `git-branch-names` for Git workflow
+    and releases
 - Before diagnosing a missing, zero, or implausible heat pump value, check the
   model-support table in `components/panasonic_heatpump/README.md`: not every
   TOP/SET exists on every series, and some values moved to XTOP on newer models.

@@ -7,7 +7,7 @@ Path: `components/panasonic_heatpump/`
 Controls a Panasonic Aquarea heat pump over the CN-CNT service port, the same
 physical protocol HeishaMon uses. Frames are 203 bytes at 9600 baud, 8 data bits,
 even parity, 1 stop bit. The frame layout, checksum rules and SET index
-conventions are documented in `docs/architecture/protocol.md`.
+conventions are documented in `docs/panasonic/protocol.md`.
 
 ### Configuration
 

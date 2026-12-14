@@ -41,7 +41,7 @@ external_components:
 | `maidesite_desk` | Maidesite desk UART, 9600 baud | ESP32/ESP8266, ESP-IDF and Arduino | Height sensors, movement buttons, memory positions, height numbers |
 
 Detailed per-component structure: `docs/architecture/components.md`.
-Wire format and byte offsets: `docs/architecture/protocol.md`.
+Wire format and byte offsets: `docs/panasonic/protocol.md`.
 
 Per-model field availability is documented in
 `components/panasonic_heatpump/README.md` and the Heishamon Decode spreadsheet.
@@ -54,7 +54,7 @@ not provide report unknown rather than a plausible-looking value.
 | --- | --- | --- |
 | Context | `AGENTS.md`, `PROJECT.md`, `STATE.md` | working rules, stable facts, current focus |
 | Procedure | `.agents/skills/`, `.opencode/commands/` | how to perform recurring tasks |
-| Reference | `docs/` (`architecture/`, `development/`, `decisions/`, `triage/`, `analysis/`) | detail, looked up on demand |
+| Reference | `docs/` (`architecture/`, `panasonic/`, `development/`, `decisions/`, `analysis/`) | detail, looked up on demand |
 
 Rules of thumb: one source of truth per fact, links instead of copies, `STATE.md`
 holds pointers. See the documentation map in `AGENTS.md` and the full table in

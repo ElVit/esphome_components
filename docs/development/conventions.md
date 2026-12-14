@@ -76,7 +76,7 @@ Rules:
   the checksum. The source guard test
   `test_setter_guards_command_frame_index` keeps that guard in place.
 - Protocol rules, offsets and magic bytes live in
-  `docs/architecture/protocol.md`; update that file when one changes.
+  `docs/panasonic/protocol.md`; update that file when one changes.
 
 ## 5. Logging
 
@@ -127,12 +127,13 @@ One source of truth per fact:
 | Fact | Lives in |
 | --- | --- |
 | Test commands, CI matrix | `docs/development/testing.md` |
-| Frame format, offsets, checksum | `docs/architecture/protocol.md` |
+| Frame format, offsets, checksum | `docs/panasonic/protocol.md` |
 | Model/field availability | `components/panasonic_heatpump/README.md` + Decode spreadsheet |
-| Open issues and recurring symptoms | `docs/triage/issues.md` |
+| Open issues and recurring symptoms | `docs/panasonic/issues.md` |
 | Why the architecture is like this | `docs/decisions/ADR-*.md` |
 | Point-in-time reviews | `docs/analysis/*.md` |
 | Current focus and open tasks | `STATE.md` (links, no copies) |
+| Tag naming and release body format | `.agents/skills/create-release/SKILL.md` |
 
 `prototypes/` is frozen exploratory material: it may name helpers and files
 that no longer exist. Never treat it as current documentation.

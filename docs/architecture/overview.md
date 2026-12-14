@@ -104,7 +104,7 @@ with `delay()`. The `unit` sensor/button are declared but never publish.
 ## Related documents
 
 - `docs/architecture/components.md` — per-component detail
-- `docs/architecture/protocol.md` — the 203-byte frame, offsets, checksum
+- `docs/panasonic/protocol.md` — the 203-byte frame, offsets, checksum
 - `docs/architecture/dependencies.md` — runtime and tooling dependencies
 - `docs/development/conventions.md` — invariants that guard this design
 - `docs/decisions/` — why the architecture looks like this
