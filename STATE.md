@@ -5,17 +5,19 @@ Snapshot: 2026-12-14. Update this file at the end of every larger task.
 ## Current focus
 
 On `fix/panasonic-setter-guard` (off `main` `1688951`): review items 1–3 are
-done, the branch is pushed at `af4d6f0` and open as PR #50
-(<https://github.com/ElVit/esphome_components/pull/50>), CI green (13/13,
-including the first compile of the ADR-006 publish paths). On top of that, the
-docs restructure is implemented but not committed: multi-component `README.md`
-and the Panasonic-only docs moved to `docs/panasonic/` (`protocol.md`,
-`issues.md`). A human merges it. `main` itself is released as `0.0.11`.
+done and committed (`af4d6f0`), CI was green there (13/13). On top: the docs
+restructure is committed as `58fa9d0` (multi-component `README.md`,
+`docs/panasonic/` for protocol/issues, release procedure skill) and `a3b719c`
+(per-component architecture: `docs/panasonic/` and `docs/maidesite/`,
+`docs/architecture/` reduced to a general primer). The two commits are not
+pushed yet; PR #50 will pick them up on push. A human merges. `main` itself is
+released as `0.0.11`.
 
 ## Open tasks
 
-- [ ] PR #50: have the restructure commit reviewed and merged by a human. CI
-      was green at `af4d6f0` (13/13); docs-only changes on top need a re-run.
+- [ ] PR #50: push `58fa9d0` + `a3b719c`, let CI re-run, and have a human
+      review and merge. CI was green at `af4d6f0`; the docs commits need a
+      re-run (Python lint covers the one changed docstring).
 - [ ] Issue #40: `TOP139`/`TOP141` are `UNDEFINED` on `WH-MXC12J9E8` because the
       model does not provide them (K/L only). Decide: README model table or
       per-model hiding. See `docs/panasonic/issues.md`.
@@ -69,21 +71,21 @@ diagnosing a reported value or a lost connection.
 - 2026-12-10 release `0.0.11` published on `main` `1688951` (tag `0.0.11`,
   title `v0.0.11`, latest) and PR #50 opened for the three review items. The
   release procedure is now recorded in `.agents/skills/create-release/`.
-- 2026-12-14 docs restructure (not yet committed): multi-component `README.md`
-  (intro, per-component sections, grouped documentation links) and per-component
-  architecture docs: `docs/panasonic/` (overview, components, conventions,
-  debugging, protocol, issues, index) and `docs/maidesite/` (overview,
-  components, index). `docs/architecture/` is reduced to a general component
-  primer (`README.md`); the former overview/components/dependencies content
-  moved to the component folders, the tooling table went to
-  `docs/development/testing.md`. General docs contain the heat pump only as
-  pointer or example; the analysis review keeps its old paths by convention.
-  All references updated (`AGENTS.md`, `PROJECT.md`, `README.md`,
+- 2026-12-14 docs restructure, committed as `58fa9d0` + `a3b719c`:
+  multi-component `README.md` (intro, per-component sections, grouped
+  documentation links) and per-component architecture docs: `docs/panasonic/`
+  (overview, components, conventions, debugging, protocol, issues, index) and
+  `docs/maidesite/` (overview, components, index). `docs/architecture/` is
+  reduced to a general component primer (`README.md`); the former
+  overview/components/dependencies content moved to the component folders, the
+  tooling table went to `docs/development/testing.md`. General docs contain the
+  heat pump only as pointer or example; the analysis review keeps its old paths
+  by convention. All references updated (`AGENTS.md`, `PROJECT.md`, `README.md`,
   `conventions.md`, `debugging.md`, `.opencode/commands/`, `issues.md`,
   ADR-005, the entity-id test docstring).
 
 ## Next step
 
-Commit the docs restructure on top of PR #50 (needs an explicit user
-instruction), re-run CI, and have a human merge. Then continue with the
-CI/pytest cleanup (B32, B33) or the desk hardening items from the review.
+Push the two docs commits to PR #50 (needs an explicit user instruction), let
+CI re-run, and have a human merge. Then continue with the CI/pytest cleanup
+(B32, B33) or the desk hardening items from the review.

@@ -45,7 +45,7 @@ ESP8266 with the ESP-IDF or Arduino framework.
 * [Project overview](PROJECT.md) — goals, components, architecture summary
 * [Component primer](docs/architecture/README.md) — how an ESPHome external component works
 * [Testing](docs/development/testing.md) — test commands, tooling, CI matrix
-* [Debugging](docs/development/debugging.md) — symptom → cause for both components
+* [Debugging](docs/development/debugging.md) — first steps and desk symptoms; heat pump: `docs/panasonic/debugging.md`
 * [Conventions and invariants](docs/development/conventions.md)
 * [Architecture decisions](docs/decisions/README.md) — ADR-001 ff.
 * [Repository review (2026-12)](docs/analysis/2026-12-repo-review.md) — point-in-time findings, covers both components

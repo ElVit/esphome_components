@@ -56,7 +56,7 @@ not provide report unknown rather than a plausible-looking value.
 | --- | --- | --- |
 | Context | `AGENTS.md`, `PROJECT.md`, `STATE.md` | working rules, stable facts, current focus |
 | Procedure | `.agents/skills/`, `.opencode/commands/` | how to perform recurring tasks |
-| Reference | `docs/` (`architecture/`, `panasonic/`, `development/`, `decisions/`, `analysis/`) | detail, looked up on demand |
+| Reference | `docs/` (`architecture/`, `panasonic/`, `maidesite/`, `development/`, `decisions/`, `analysis/`) | detail, looked up on demand |
 
 Rules of thumb: one source of truth per fact, links instead of copies, `STATE.md`
 holds pointers. See the documentation map in `AGENTS.md` and the full table in
