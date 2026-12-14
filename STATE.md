@@ -70,13 +70,17 @@ diagnosing a reported value or a lost connection.
   title `v0.0.11`, latest) and PR #50 opened for the three review items. The
   release procedure is now recorded in `.agents/skills/create-release/`.
 - 2026-12-14 docs restructure (not yet committed): multi-component `README.md`
-  (intro, per-component sections, grouped documentation links) and the
-  Panasonic-only docs moved to `docs/panasonic/` (`protocol.md` from
-  `docs/architecture/`, `issues.md` from `docs/triage/`, plus a documentation
-  index `docs/panasonic/README.md` linked from the component section);
-  `debugging.md` and the analysis stay repo-wide. All references updated
-  (`AGENTS.md` map, `PROJECT.md`, `conventions.md`, `overview.md`,
-  `components.md`, `.opencode/commands/`).
+  (intro, per-component sections, grouped documentation links) and per-component
+  architecture docs: `docs/panasonic/` (overview, components, conventions,
+  debugging, protocol, issues, index) and `docs/maidesite/` (overview,
+  components, index). `docs/architecture/` is reduced to a general component
+  primer (`README.md`); the former overview/components/dependencies content
+  moved to the component folders, the tooling table went to
+  `docs/development/testing.md`. General docs contain the heat pump only as
+  pointer or example; the analysis review keeps its old paths by convention.
+  All references updated (`AGENTS.md`, `PROJECT.md`, `README.md`,
+  `conventions.md`, `debugging.md`, `.opencode/commands/`, `issues.md`,
+  ADR-005, the entity-id test docstring).
 
 ## Next step
 

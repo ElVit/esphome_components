@@ -34,7 +34,7 @@ Keep the entity set model-independent and make unavailable values explicit:
 
 - Entity IDs, configuration and automations stay stable across models.
 - Users see `unknown` instead of a wrong number, which is honest but can look
-  like a defect; the README and `docs/development/debugging.md` must explain it.
+  like a defect; the README and `docs/panasonic/debugging.md` must explain it.
 - Detection logic is per sensor kind and needs tests; new sensors with unusual
   ranges must be added to the detection rules.
 - Hiding entities per model remains possible later, but would be a new decision

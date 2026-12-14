@@ -13,6 +13,18 @@ pip install -r tests/requirements.txt
 Requires Python >= 3.12 for current ESPHome releases. Integration tests compile
 firmware and therefore need network access on first run.
 
+## Tooling
+
+| Tool | Purpose | Version policy |
+| --- | --- | --- |
+| pytest + pytest-cov + pytest-timeout | unit and integration tests | `tests/requirements.txt` |
+| ESPHome | config validation, firmware builds | latest in CI (`pip install --upgrade esphome`) |
+| clang-format | C++ formatting gate | distro package in CI, style from `.clang-format` |
+| black, flake8 | Python formatting and fatal lint | latest in CI; config in `.flake8` |
+
+Local setup: `pip install -r tests/requirements.txt`. CI additionally installs
+`black`, `flake8`, `pylint` and the latest ESPHome.
+
 ## Suites
 
 | Path | Type | Speed | Purpose |

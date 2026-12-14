@@ -6,7 +6,7 @@ and the C++ adapter switches on that index. The binding is positional: reorderin
 one list without the other silently routes entities to the wrong decode case, so
 the Python order is compared with the C++ enum order here.
 
-See ``docs/development/conventions.md`` section 1.
+See ``docs/panasonic/conventions.md`` section 1.
 """
 
 import ast

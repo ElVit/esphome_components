@@ -9,7 +9,7 @@ Start this session by loading the project memory. Do not change files.
    `git log --oneline -5`.
 3. If a topic was given, follow the documentation map in `AGENTS.md` and open
    only the reference documents it actually needs (for example
-   `docs/architecture/overview.md`, `docs/panasonic/protocol.md`,
+   `docs/architecture/README.md`, `docs/panasonic/protocol.md`,
    `docs/development/conventions.md`, the matching ADRs).
 4. Reply with a short briefing:
    - what this project is, in two sentences

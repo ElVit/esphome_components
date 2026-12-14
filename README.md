@@ -20,11 +20,13 @@ Controls Panasonic Aquarea heat pumps over the CN-CNT service port
 Exposes the TOP telemetry topics as sensors, binary sensors and text sensors,
 writable SET commands as numbers, selects and switches, plus climate and water
 heater entities and an optional CZ-TAW1 UART proxy. Requires ESP32 with the
-ESP-IDF framework; Arduino/ESP8266 users can use the `heatpump/arduino` branch.
+ESP-IDF framework. The `heatpump/arduino` branch for Arduino/ESP8266 is
+deprecated and not recommended: it is only synced on request and does not
+receive current fixes.
 
 * [Component README](components/panasonic_heatpump/README.md) — entities, options, per-model support
 * [Example configuration](example_panasonic_heatpump.yaml)
-* [Documentation overview](docs/panasonic/README.md) — byte protocol, issue watch, decode spreadsheet
+* [Documentation overview](docs/panasonic/README.md) — data flow, conventions, byte protocol, debugging
 
 ### Maidesite Standing Desk (`maidesite_desk`)
 
@@ -34,16 +36,15 @@ ESP8266 with the ESP-IDF or Arduino framework.
 
 * [Component README](components/maidesite_desk/README.md)
 * [Example configuration](example_maidsite_desk.yaml)
+* [Documentation](docs/maidesite/README.md) — data flow, component details
 
 ## Documentation
 
 ### Repository-wide
 
 * [Project overview](PROJECT.md) — goals, components, architecture summary
-* [Architecture overview](docs/architecture/overview.md) — data flow, threads, publication
-* [Component details](docs/architecture/components.md) — file ownership, entity wiring, defaults
-* [Dependencies](docs/architecture/dependencies.md) — runtime and development dependencies
-* [Testing](docs/development/testing.md) — test commands and CI matrix
+* [Component primer](docs/architecture/README.md) — how an ESPHome external component works
+* [Testing](docs/development/testing.md) — test commands, tooling, CI matrix
 * [Debugging](docs/development/debugging.md) — symptom → cause for both components
 * [Conventions and invariants](docs/development/conventions.md)
 * [Architecture decisions](docs/decisions/README.md) — ADR-001 ff.

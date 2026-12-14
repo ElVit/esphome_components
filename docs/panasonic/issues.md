@@ -18,14 +18,14 @@ Check these before diagnosing anything new.
 
 | Symptom | Usual cause | Where documented | Issues |
 | --- | --- | --- | --- |
-| Select stays empty / `UNDEFINED` text | Model does not implement the topic (K/L-only `TOP139`/`SET39`, `TOP141`/`SET41`); upstream shows a SET can apply without the state topic ever changing | `components/panasonic_heatpump/README.md` model table, `docs/development/debugging.md` | #40, HeishaMon #1138 |
-| Automations only apply some settings | Slow pumps drop commands sent faster than ~1500 ms; raise `request_send_interval` (default 250 ms) | `docs/development/debugging.md` | #41 |
+| Select stays empty / `UNDEFINED` text | Model does not implement the topic (K/L-only `TOP139`/`SET39`, `TOP141`/`SET41`); upstream shows a SET can apply without the state topic ever changing | `components/panasonic_heatpump/README.md` model table, `docs/panasonic/debugging.md` | #40, HeishaMon #1138 |
+| Automations only apply some settings | Slow pumps drop commands sent faster than ~1500 ms; raise `request_send_interval` (default 250 ms) | `docs/panasonic/debugging.md` | #41 |
 | Power sensors zero/implausible on newer pumps | Power values moved to XTOP on K/L/M series | README model table, XTOP entities | #16 |
 | Missing kWh / energy totals | Protocol exposes instantaneous power only, and it is an estimate without an internal meter; use an external meter | `PROJECT.md` non-goals | #32 |
-| Entities freeze, CZ-TAW1 LED blinks | Lost sync with the client UART → `uart_client_timed_out` watchdog resumes polling | `docs/development/debugging.md` | #5, #13, #21 |
-| Heat pump stops answering entirely | Service port can lock after unexpected bytes (for example UART noise while the ESP boots); only a full power cycle of the pump restores it | `docs/development/debugging.md` | #13, #21 |
+| Entities freeze, CZ-TAW1 LED blinks | Lost sync with the client UART → `uart_client_timed_out` watchdog resumes polling | `docs/panasonic/debugging.md` | #5, #13, #21 |
+| Heat pump stops answering entirely | Service port can lock after unexpected bytes (for example UART noise while the ESP boots); only a full power cycle of the pump restores it | `docs/panasonic/debugging.md` | #13, #21 |
 | Board wiring questions | Out of scope: this repository is the software component, not HeishaMon board YAML or schematics | `PROJECT.md` non-goals | #5, #21 |
-| ESPHome upgrade breaks the build | CI pins the Python/ESPHome pairing; heat pump needs ESP32 + ESP-IDF (ADR-001), Arduino users belong to `heatpump/arduino` | `docs/architecture/dependencies.md` | #14 |
+| ESPHome upgrade breaks the build | CI pins the Python/ESPHome pairing; heat pump needs ESP32 + ESP-IDF (ADR-001), Arduino users belong to `heatpump/arduino` | `docs/panasonic/components.md`, ADR-001 | #14 |
 
 ## Triage checklist
 
@@ -35,7 +35,7 @@ Check these before diagnosing anything new.
    (`docs/panasonic/protocol.md`).
 3. Search this file for the symptom; add a row when a new recurring cause is
    confirmed.
-4. Turn confirmed knowledge into `docs/development/debugging.md` (symptom →
+4. Turn confirmed knowledge into `docs/panasonic/debugging.md` (symptom →
    cause), not into the issue thread alone.
 5. A behavior decision gets an ADR; a code fix gets a test.
 
