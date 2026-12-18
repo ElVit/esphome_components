@@ -18,6 +18,7 @@ COMPONENT_PATH = os.path.join(
 HEADER_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.h")
 CPP_PATH = os.path.join(COMPONENT_PATH, "panasonic_heatpump.cpp")
 COMMANDS_HEADER_PATH = os.path.join(COMPONENT_PATH, "commands.h")
+COMMANDS_CPP_PATH = os.path.join(COMPONENT_PATH, "commands.cpp")
 SENSOR_HEADER_PATH = os.path.join(
     COMPONENT_PATH, "sensor", "panasonic_heatpump_sensor.h"
 )
@@ -188,6 +189,8 @@ def test_optional_pcb_buffer_and_send_interval():
     assert "void set_demand_control(uint8_t percent);" in header
     assert "void set_demand_control_step(uint8_t step);" in header
     assert "void set_sg_ready_mode(uint8_t mode);" in header
+    assert "void set_buffer_temp(float temp);" in header
+    assert "void set_z1_room_temp(float temp);" in header
 
 
 def test_optional_pcb_setters_validate_and_send():
@@ -216,10 +219,45 @@ def test_optional_pcb_setters_validate_and_send():
     assert "this->emulate_optional_pcb_ = true;" in sg_body
     assert "this->send_optional_pcb_request();" in sg_body
 
+    buffer_body = _function_body(source, "set_buffer_temp")
+    assert "temp < -78 || temp > 120" in buffer_body
+    assert (
+        "this->optional_pcb_data_[8] = PanasonicCommand::temp2hex(temp);" in buffer_body
+    )
+    assert "this->emulate_optional_pcb_ = true;" in buffer_body
+    assert "this->send_optional_pcb_request();" in buffer_body
+
+    room_body = _function_body(source, "set_z1_room_temp")
+    assert "temp < -78 || temp > 120" in room_body
+    assert (
+        "this->optional_pcb_data_[10] = PanasonicCommand::temp2hex(temp);" in room_body
+    )
+    assert "this->emulate_optional_pcb_ = true;" in room_body
+    assert "this->send_optional_pcb_request();" in room_body
+
     send_body = _function_body(source, "send_optional_pcb_request")
     assert "PanasonicCommand::calcChecksum(message, message.size())" in send_body
     assert "this->queue_request(message);" in send_body
     assert "this->last_optional_pcb_ms_ = millis();" in send_body
+
+
+def test_temp2hex_ntc_characteristic_formula():
+    """temp2hex must use the HeishaMon NTC 6.5 kOhm approximation, unchanged."""
+    commands_cpp = _read_file(COMMANDS_CPP_PATH)
+    start = commands_cpp.index("uint8_t PanasonicCommand::temp2hex(float temp)")
+    body = _body_after(commands_cpp, start)
+
+    assert "temp > 120" in body
+    assert "temp < -78" in body
+    # NTC 6.5 kOhm characteristic constants (HeishaMon commands.cpp)
+    assert "uint8_t Uref = 255;" in body
+    assert "int constant = 3695;" in body
+    assert "int R25 = 6340;" in body
+    assert "uint8_t T25 = 25;" in body
+    assert "int Rf = 6480;" in body
+    assert "float K = 273.15;" in body
+    assert "RT = R25 * exp(constant * (1 / (temp + K) - 1 / (T25 + K)))" in body
+    assert "hextemp = Uref * (RT / (Rf + RT));" in body
 
 
 def test_optional_pcb_response_is_accepted_and_handled():
@@ -234,8 +272,7 @@ def test_optional_pcb_response_is_accepted_and_handled():
     )
     assert "message[3] != 0x50" in header_body
     assert (
-        "message[3] == 0x50 && total_expected != OPTIONAL_MESSAGE_SIZE"
-        in header_body
+        "message[3] == 0x50 && total_expected != OPTIONAL_MESSAGE_SIZE" in header_body
     )
 
     length_body = _body_after(
@@ -275,7 +312,6 @@ def test_send_request_waits_for_active_heatpump_receive():
     send_body = _function_body(source, "send_request")
     assert "millis() - request_send_time_ < this->request_send_interval_" in send_body
     assert "this->heatpump_uart_receiving_.load(" in send_body
-    assert (
-        send_body.index("this->heatpump_uart_receiving_.load(")
-        < send_body.index("xQueueReceive")
+    assert send_body.index("this->heatpump_uart_receiving_.load(") < send_body.index(
+        "xQueueReceive"
     )

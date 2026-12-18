@@ -118,6 +118,8 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
   void set_demand_control(uint8_t percent);
   void set_demand_control_step(uint8_t step);
   void set_sg_ready_mode(uint8_t mode);
+  void set_buffer_temp(float temp);
+  void set_z1_room_temp(float temp);
   // entity functions
   void add_binary_sensor(PanasonicHeatpumpEntity* binary_sensor) {
     binary_sensors_.push_back(binary_sensor);
@@ -190,13 +192,13 @@ class PanasonicHeatpumpComponent : public PollingComponent, public uart::UARTDev
       0xE5,  // Byte 9: Fixed byte
       0xFF,  // Byte 10: Z1 Room temp (0xFF = not connected)
       0xFF,  // Byte 11: Z2 Room temp (0xFF = not connected)
-      0xFF,  // Byte 12: Solar temp (0xFF = not connected)
-      0xFF,  // Byte 13: Unused
+      0x00,  // Byte 12: Fixed 0 byte
+      0xFF,  // Byte 13: Solar temp (0xFF = not connected)
       0xEB,  // Byte 14: Demand Control (0xEB = 100%; 0x2B = minimum)
-      0xFF,  // Byte 15: Unused
-      0xFF,  // Byte 16: Unused
-      0xFF,  // Byte 17: Unused
-      0xFF,  // Byte 18: Unused
+      0xFF,  // Byte 15: Z2 Water temp (0xFF = not connected)
+      0xFF,  // Byte 16: Z1 Water temp (0xFF = not connected)
+      0x00,  // Byte 17: Fixed 0 byte
+      0x00,  // Byte 18: Fixed 0 byte
   }};
   LoopState loop_state_{LoopState::RESTART_LOOP};
 
