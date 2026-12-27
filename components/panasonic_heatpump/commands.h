@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include <vector>
+#include <cstdint>
 
 #ifndef INIT_REQUEST_SIZE
 #define INIT_REQUEST_SIZE 8
